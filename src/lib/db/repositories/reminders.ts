@@ -1,0 +1,53 @@
+/**
+ * Reminders Repository Interface and In-Memory Implementation.
+ */
+
+import type { Reminder } from "../schema";
+
+export interface RemindersRepository {
+  findByChildId(childId: string): Promise<Reminder[]>;
+  findPending(horizonDate?: string): Promise<Reminder[]>;
+  create(reminder: Omit<Reminder, "created_at">): Promise<Reminder>;
+  markAcknowledged(id: string): Promise<boolean>;
+  delete(id: string): Promise<boolean>;
+}
+
+export class InMemoryRemindersRepository implements RemindersRepository {
+  private items = new Map<string, Reminder>();
+
+  async findByChildId(childId: string): Promise<Reminder[]> {
+    return Array.from(this.items.values())
+      .filter((r) => r.child_id === childId)
+      .sort((a, b) => new Date(a.target_date).getTime() - new Date(b.target_date).getTime());
+  }
+
+  async findPending(horizonDate?: string): Promise<Reminder[]> {
+    return Array.from(this.items.values())
+      .filter((r) => !r.is_acknowledged && (!horizonDate || r.target_date <= horizonDate))
+      .sort((a, b) => new Date(a.target_date).getTime() - new Date(b.target_date).getTime());
+  }
+
+  async create(data: Omit<Reminder, "created_at">): Promise<Reminder> {
+    const reminder: Reminder = {
+      ...data,
+      created_at: new Date().toISOString(),
+    };
+    this.items.set(reminder.id, reminder);
+    return reminder;
+  }
+
+  async markAcknowledged(id: string): Promise<boolean> {
+    const existing = this.items.get(id);
+    if (!existing) return false;
+    this.items.set(id, { ...existing, is_acknowledged: true });
+    return true;
+  }
+
+  async delete(id: string): Promise<boolean> {
+    return this.items.delete(id);
+  }
+
+  clear(): void {
+    this.items.clear();
+  }
+}

@@ -1,0 +1,59 @@
+/**
+ * Children Repository Interface and In-Memory Implementation.
+ */
+
+import type { Child } from "../schema";
+
+export interface ChildrenRepository {
+  findById(id: string): Promise<Child | null>;
+  findAll(): Promise<Child[]>;
+  create(child: Omit<Child, "created_at" | "updated_at">): Promise<Child>;
+  update(id: string, updates: Partial<Omit<Child, "id" | "created_at">>): Promise<Child | null>;
+  delete(id: string): Promise<boolean>;
+}
+
+export class InMemoryChildrenRepository implements ChildrenRepository {
+  private items = new Map<string, Child>();
+
+  async findById(id: string): Promise<Child | null> {
+    return this.items.get(id) || null;
+  }
+
+  async findAll(): Promise<Child[]> {
+    return Array.from(this.items.values()).sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }
+
+  async create(data: Omit<Child, "created_at" | "updated_at">): Promise<Child> {
+    const now = new Date().toISOString();
+    const child: Child = {
+      ...data,
+      created_at: now,
+      updated_at: now,
+    };
+    this.items.set(child.id, child);
+    return child;
+  }
+
+  async update(id: string, updates: Partial<Omit<Child, "id" | "created_at">>): Promise<Child | null> {
+    const existing = this.items.get(id);
+    if (!existing) return null;
+    const updated: Child = {
+      ...existing,
+      ...updates,
+      updated_at: new Date().toISOString(),
+    };
+    this.items.set(id, updated);
+    return updated;
+  }
+
+  async delete(id: string): Promise<boolean> {
+    return this.items.delete(id);
+  }
+
+  // Helper for test cleanup
+  clear(): void {
+    this.items.clear();
+  }
+}

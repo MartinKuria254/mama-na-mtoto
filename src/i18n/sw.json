@@ -1,0 +1,17 @@
+{
+  "app": {
+    "title": "Mama na Mtoto",
+    "tagline": "Kitabu cha afya ya mtoto bila mtandao",
+    "disclaimer": "Chombo cha kufuatilia kwa elimu. Si kifaa cha kugundua magonjwa."
+  },
+  "language": {
+    "en": "Kiingereza",
+    "sw": "Kiswahili"
+  },
+  "nav": {
+    "home": "Nyumbani",
+    "visits": "Ziara",
+    "immunizations": "Chanjo",
+    "settings": "Mipangilio"
+  }
+}

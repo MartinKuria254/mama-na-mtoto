@@ -1,0 +1,17 @@
+{
+  "app": {
+    "title": "Mama na Mtoto",
+    "tagline": "Offline child health handbook",
+    "disclaimer": "Educational tracking tool. Not a diagnostic device."
+  },
+  "language": {
+    "en": "English",
+    "sw": "Kiswahili"
+  },
+  "nav": {
+    "home": "Home",
+    "visits": "Visits",
+    "immunizations": "Immunizations",
+    "settings": "Settings"
+  }
+}

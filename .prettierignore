@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+android
+coverage
+package-lock.json
+src/data/who/*.json
+*.xlsx

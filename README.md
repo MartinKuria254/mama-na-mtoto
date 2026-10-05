@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mama na Mtoto
 
-## Getting Started
+Offline-first Android app that digitizes Kenya's **Mother and Child Health Handbook (MOH 216)**. Caregivers will log child welfare clinic visits, view WHO growth Z-scores (WAZ, HAZ, WHZ, HCZ) plus MUAC classification, follow the KEPI immunization schedule, and receive on-device reminders.
 
-First, run the development server:
+**Status:** project scaffolding only (tooling, typed stubs, WHO table conversion, tests). Product screens are not built yet.
+
+## Disclaimer
+
+This is an **educational tracking tool**, not a diagnostic device and not a substitute for clinical care. Growth classifications, MUAC cutoffs, and the KEPI schedule must be reviewed by a licensed clinician before any real-world use.
+
+Growth reference data come from the **WHO Child Growth Standards (2006)** Z-score tables:  
+https://www.who.int/tools/child-growth-standards/standards
+
+## Stack
+
+- Next.js (App Router) static export, TypeScript strict mode
+- Capacitor (Android)
+- Encrypted SQLite on device (`@capacitor-community/sqlite`); in-memory repositories for `next dev` and tests
+- i18next (English and Kiswahili)
+- Vitest, ESLint, Prettier
+
+## How to run (web)
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How to run (Android)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See [docs/SETUP.md](docs/SETUP.md) for JDK, Android Studio, emulator, and debug APK steps.
 
-## Learn More
+```bash
+npm run cap:build
+npx cap open android
+```
 
-To learn more about Next.js, take a look at the following resources:
+Application ID is currently `ke.mamanamtoto.app` (placeholder — confirm before release). License is not chosen yet.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Privacy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No backend, no accounts, no analytics, no telemetry. Health data is intended to stay on the device.
