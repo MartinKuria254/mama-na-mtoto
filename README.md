@@ -13,10 +13,13 @@ https://www.who.int/tools/child-growth-standards/standards
 
 ## Stack
 
-- Next.js (App Router) static export, TypeScript strict mode
-- Capacitor (Android)
+- Next.js (App Router) static export (`output: "export"`), TypeScript strict mode
+- Capacitor (Android-first, cross-platform architecture)
 - Encrypted SQLite on device (`@capacitor-community/sqlite`); in-memory repositories for `next dev` and tests
-- i18next (English and Kiswahili)
+- Capacitor Plugins: Local Notifications, Filesystem, Share, Biometric/PIN Lock (`@aparajita/capacitor-biometric-auth`)
+- Recharts (Growth charts & Z-score channels)
+- jsPDF (Offline MOH 216 summary report generation)
+- i18next + react-i18next (English and Kiswahili)
 - Vitest, ESLint, Prettier
 
 ## How to run (web)

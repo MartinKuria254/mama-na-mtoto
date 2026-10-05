@@ -1,9 +1,12 @@
 /**
- * Client-side i18n setup for static export.
+ * i18n Configuration for Mama na Mtoto.
  *
- * Library: `i18next` + `react-i18next`.
- * These run entirely in the browser, so they work with Next.js `output: "export"`
- * (no middleware, no server-only locale routing).
+ * Uses i18next + react-i18next in pure client-side mode with static export.
+ *
+ * RATIONALE:
+ * - Completely offline-first: all translations are bundled statically into the client code.
+ * - No server runtime, middleware, or edge functions needed (100% compatible with `output: 'export'`).
+ * - Seamless language switching between English ('en') and Kiswahili ('sw').
  */
 
 import i18n from "i18next";
@@ -11,19 +14,23 @@ import { initReactI18next } from "react-i18next";
 import en from "./en.json";
 import sw from "./sw.json";
 
-export const supportedLanguages = ["en", "sw"] as const;
-export type AppLanguage = (typeof supportedLanguages)[number];
+export const defaultNS = "translation";
+export const resources = {
+  en: { translation: en },
+  sw: { translation: sw },
+} as const;
 
 if (!i18n.isInitialized) {
-  void i18n.use(initReactI18next).init({
-    resources: {
-      en: { translation: en },
-      sw: { translation: sw },
-    },
+  i18n.use(initReactI18next).init({
     lng: "en",
     fallbackLng: "en",
+    resources,
+    defaultNS,
     interpolation: {
-      escapeValue: false,
+      escapeValue: false, // React already escapes values
+    },
+    react: {
+      useSuspense: false, // Safe for static prerendering and offline SPA
     },
   });
 }

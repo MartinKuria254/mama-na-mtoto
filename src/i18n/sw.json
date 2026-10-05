@@ -1,17 +1,46 @@
 {
   "app": {
-    "title": "Mama na Mtoto",
-    "tagline": "Kitabu cha afya ya mtoto bila mtandao",
-    "disclaimer": "Chombo cha kufuatilia kwa elimu. Si kifaa cha kugundua magonjwa."
-  },
-  "language": {
-    "en": "Kiingereza",
-    "sw": "Kiswahili"
+    "name": "Mama na Mtoto",
+    "tagline": "Ufuatiliaji wa Afya na Ukuaji wa Mtoto Nje ya Mtandao (MOH 216)",
+    "disclaimer": "Programu hii ni kifaa cha kufuatilia ukuaji na chanjo kwa ajili ya mafunzo, si kifaa cha utambuzi wa matibabu."
   },
   "nav": {
-    "home": "Nyumbani",
-    "visits": "Ziara",
+    "home": "Mwanzo",
+    "children": "Watoto",
+    "visits": "Ziara za Kliniki",
     "immunizations": "Chanjo",
+    "growth": "Chati za Ukuaji",
+    "reminders": "Vikumbusho",
     "settings": "Mipangilio"
+  },
+  "common": {
+    "save": "Hifadhi",
+    "cancel": "Ghairi",
+    "delete": "Futa",
+    "edit": "Hariri",
+    "back": "Rudi",
+    "date": "Tarehe",
+    "age": "Umri",
+    "weight": "Uzito",
+    "height": "Urefu",
+    "muac": "MUAC (Mzingo wa Mkono)",
+    "head_circumference": "Mzingo wa Kichwa"
+  },
+  "growth": {
+    "wfa": "Uzito kulingana na Umri (WAZ)",
+    "haz": "Urefu kulingana na Umri (HAZ)",
+    "whz": "Uzito kulingana na Urefu (WHZ)",
+    "hcz": "Mzingo wa Kichwa kulingana na Umri (HCZ)",
+    "muac": "Mzingo wa Sehemu ya Juu ya Mkono (MUAC)",
+    "sam": "Utapiamlo Mkali (SAM)",
+    "mam": "Utapiamlo wa Wastani (MAM)",
+    "normal": "Kawaida",
+    "underweight": "Uzito Mdogo",
+    "stunted": "Kudumaa"
+  },
+  "settings": {
+    "language": "Lugha",
+    "security": "Kufunga kwa Alama ya Kidole na PIN",
+    "backup": "Hamisha Nakala ya Akiba ya Kifaa"
   }
 }
