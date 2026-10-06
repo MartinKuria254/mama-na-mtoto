@@ -7,3 +7,42 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Mama na Mtoto — agent rules
+
+Offline-first Android app that digitizes Kenya's Mother and Child Health Handbook (MOH 216). Scaffolding and clinical logic live in this repo. Read `docs/DECISIONS.md` before changing data or native permissions.
+
+## Privacy (non-negotiable)
+
+- No backend, no accounts, no analytics, no telemetry.
+- No runtime product network calls.
+- All caregiver and child data stays on the device.
+- Never commit real or realistic child health data, including fixtures. Use clearly labeled SYNTHETIC values in tests.
+- Do not enable Android Auto Backup of app data.
+
+## Next.js static export
+
+- `output: "export"` only.
+- No API routes, server actions, middleware, or other server-only features.
+- Use query-string routes such as `/child?id=...` instead of dynamic server routes.
+
+## Clinical data rules
+
+- Never invent, approximate, or reconstruct WHO L, M, S, or SD-column values. Every number in `src/data/who/` must come from `data-source/who/`.
+- Do not convert arm circumference-for-age tables. MUAC is classified by **fixed cutoffs**, not Z-scores.
+- Do not store derived vaccine status or scheduled immunization dates. Compute them at read time from administered records plus the KEPI schedule.
+- Clinical thresholds, MUAC cutoffs, growth classifications, and the KEPI schedule **must be reviewed by a clinician before release**. `src/data/kepi_schedule.json` is a placeholder.
+
+## Stack (do not substitute without asking)
+
+Next.js App Router (static export), TypeScript strict, Capacitor Android, `@capacitor-community/sqlite`, Local Notifications, Filesystem, Share, `@aparajita/capacitor-biometric-auth`, Recharts, jsPDF, i18next, Vitest, ESLint, Prettier.
+
+## Android reminders
+
+Use inexact local notifications. Do not add exact-alarm permissions.
+
+## Docs
+
+- `docs/ARCHITECTURE.md` — system shape
+- `docs/DECISIONS.md` — choices and review flags
+- `docs/SETUP.md` — Android Studio / JDK / APK

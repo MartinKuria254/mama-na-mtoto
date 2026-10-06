@@ -1,0 +1,46 @@
+{
+  "app": {
+    "name": "Mama na Mtoto",
+    "tagline": "Offline-first Child Welfare & Growth Monitoring (MOH 216)",
+    "disclaimer": "This application is an educational growth and immunization tracking tool, not a diagnostic medical device."
+  },
+  "nav": {
+    "home": "Home",
+    "children": "Children",
+    "visits": "Clinic Visits",
+    "immunizations": "Immunizations",
+    "growth": "Growth Charts",
+    "reminders": "Reminders",
+    "settings": "Settings"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "date": "Date",
+    "age": "Age",
+    "weight": "Weight",
+    "height": "Height / Length",
+    "muac": "MUAC",
+    "head_circumference": "Head Circumference"
+  },
+  "growth": {
+    "wfa": "Weight-for-Age (WAZ)",
+    "haz": "Height-for-Age (HAZ)",
+    "whz": "Weight-for-Height/Length (WHZ)",
+    "hcz": "Head Circumference-for-Age (HCZ)",
+    "muac": "Mid-Upper Arm Circumference",
+    "sam": "Severe Acute Malnutrition (SAM)",
+    "mam": "Moderate Acute Malnutrition (MAM)",
+    "normal": "Normal",
+    "underweight": "Underweight",
+    "stunted": "Stunted"
+  },
+  "settings": {
+    "language": "Language",
+    "security": "Biometric & PIN Lock",
+    "backup": "Export Local Backup"
+  }
+}

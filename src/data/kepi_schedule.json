@@ -1,0 +1,101 @@
+{
+  "_warning": "PLACEHOLDER STUB ONLY. THIS SCHEDULE MUST BE REVIEWED AND CERTIFIED BY A LICENSED KENYAN CLINICIAN/PEDIATRICIAN PRIOR TO CLINICAL USE.",
+  "version": "kepi-2024-placeholder",
+  "country": "Kenya",
+  "authority": "Ministry of Health (MOH 216)",
+  "milestones": [
+    {
+      "milestone_id": "birth",
+      "target_age_label": "Birth",
+      "target_age_days_min": 0,
+      "target_age_days_optimal": 0,
+      "target_age_days_max": 14,
+      "vaccines": [
+        {
+          "code": "BCG",
+          "name": "Bacillus Calmette-Guérin",
+          "dose_number": 1,
+          "route": "Intradermal",
+          "site": "Left forearm"
+        },
+        {
+          "code": "OPV_0",
+          "name": "Oral Polio Vaccine 0",
+          "dose_number": 0,
+          "route": "Oral",
+          "site": "Mouth"
+        }
+      ]
+    },
+    {
+      "milestone_id": "6_weeks",
+      "target_age_label": "6 Weeks",
+      "target_age_days_min": 42,
+      "target_age_days_optimal": 42,
+      "target_age_days_max": 70,
+      "vaccines": [
+        { "code": "OPV_1", "name": "Oral Polio Vaccine 1", "dose_number": 1 },
+        { "code": "PENTA_1", "name": "Pentavalent (DPT-HepB-Hib) 1", "dose_number": 1 },
+        { "code": "PCV_1", "name": "Pneumococcal Conjugate Vaccine 1", "dose_number": 1 },
+        { "code": "ROTA_1", "name": "Rotavirus Vaccine 1", "dose_number": 1 }
+      ]
+    },
+    {
+      "milestone_id": "10_weeks",
+      "target_age_label": "10 Weeks",
+      "target_age_days_min": 70,
+      "target_age_days_optimal": 70,
+      "target_age_days_max": 98,
+      "vaccines": [
+        { "code": "OPV_2", "name": "Oral Polio Vaccine 2", "dose_number": 2 },
+        { "code": "PENTA_2", "name": "Pentavalent 2", "dose_number": 2 },
+        { "code": "PCV_2", "name": "Pneumococcal 2", "dose_number": 2 },
+        { "code": "ROTA_2", "name": "Rotavirus 2", "dose_number": 2 }
+      ]
+    },
+    {
+      "milestone_id": "14_weeks",
+      "target_age_label": "14 Weeks",
+      "target_age_days_min": 98,
+      "target_age_days_optimal": 98,
+      "target_age_days_max": 126,
+      "vaccines": [
+        { "code": "OPV_3", "name": "Oral Polio Vaccine 3", "dose_number": 3 },
+        { "code": "PENTA_3", "name": "Pentavalent 3", "dose_number": 3 },
+        { "code": "PCV_3", "name": "Pneumococcal 3", "dose_number": 3 },
+        { "code": "IPV_1", "name": "Inactivated Polio Vaccine 1", "dose_number": 1 }
+      ]
+    },
+    {
+      "milestone_id": "6_months",
+      "target_age_label": "6 Months",
+      "target_age_days_min": 180,
+      "target_age_days_optimal": 180,
+      "target_age_days_max": 270,
+      "vaccines": [
+        { "code": "VITA_1", "name": "Vitamin A (100,000 IU)", "dose_number": 1 }
+      ]
+    },
+    {
+      "milestone_id": "9_months",
+      "target_age_label": "9 Months",
+      "target_age_days_min": 270,
+      "target_age_days_optimal": 270,
+      "target_age_days_max": 365,
+      "vaccines": [
+        { "code": "MR_1", "name": "Measles-Rubella 1", "dose_number": 1 },
+        { "code": "YF", "name": "Yellow Fever", "dose_number": 1 }
+      ]
+    },
+    {
+      "milestone_id": "18_months",
+      "target_age_label": "18 Months",
+      "target_age_days_min": 540,
+      "target_age_days_optimal": 540,
+      "target_age_days_max": 730,
+      "vaccines": [
+        { "code": "MR_2", "name": "Measles-Rubella 2", "dose_number": 2 }
+      ]
+    }
+  ]
+}
