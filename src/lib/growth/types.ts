@@ -91,6 +91,17 @@ export interface MuacResult {
 }
 
 /**
+ * Clinical classification result for a growth indicator.
+ */
+export interface ClassificationResult {
+  indicator: Indicator;
+  zScore: number;
+  classification: Category;
+  clinicalNote: string;
+  actionRecommended: string;
+}
+
+/**
  * Age calculation result with preterm correction information.
  */
 export interface AgeResult {
@@ -102,6 +113,10 @@ export interface AgeResult {
   was_corrected: boolean;
   /** Gestational age in weeks at birth */
   gestational_age_weeks: number;
+  /** Number of weeks preterm (0 if not preterm) */
+  weeks_preterm?: number;
+  /** Number of days correction applied (0 if not preterm) */
+  days_correction?: number;
 }
 
 /**

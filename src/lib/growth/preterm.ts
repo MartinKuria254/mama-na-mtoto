@@ -84,7 +84,7 @@ export function calculateCorrectedAgeWithPretermContext(
  * @param threshold - Preterm threshold in weeks (default from config)
  * @returns Whether the child is preterm
  */
-export function isPreterm(gestationalAgeWeeks: number, threshold = PRETERM_CONFIG.PRETERM_THRESHOLD_WEEKS): boolean {
+export function isPreterm(gestationalAgeWeeks: number, threshold: number = PRETERM_CONFIG.PRETERM_THRESHOLD_WEEKS): boolean {
   return gestationalAgeWeeks < threshold;
 }
 

@@ -14,7 +14,7 @@
  * Returns complete provenance and flags for every computed value.
  */
 
-import type { VisitInput, AssessmentResult, ZScoreResult, Indicator, Provenance } from "./types";
+import type { VisitInput, AssessmentResult, ZScoreResult, Indicator, Provenance, Flag, MuacResult } from "./types";
 import { calculateCorrectedAgeWithPretermContext } from "./preterm";
 import { adjustLengthHeight, selectWhzTable, sexToTableSex } from "./measurement";
 import { lookupAgeBased, lookupWeightForLengthHeight, type LookupResult } from "./reference";
@@ -97,7 +97,7 @@ export async function assessVisit(visit: VisitInput, history?: VisitInput[]): Pr
   }
 
   // Classify MUAC if provided
-  const muacResult = visit.muac_mm !== undefined
+  const muacResult: MuacResult = visit.muac_mm !== undefined
     ? classifyMuac(visit.muac_mm, ageForAssessment)
     : {
         muac_mm: 0,
@@ -115,7 +115,7 @@ export async function assessVisit(visit: VisitInput, history?: VisitInput[]): Pr
   }
 
   // Build plausibility results
-  const plausibilityResults: Record<Indicator, { is_plausible: boolean; flags: import("./plausibility").Flag[] }> = {
+  const plausibilityResults: Record<Indicator, { is_plausible: boolean; flags: Flag[] }> = {
     WAZ: checkPlausibility(wazResult.final_z, "WAZ", visit.weight_kg, "weight_kg"),
     HAZ: checkPlausibility(hazResult.final_z, "HAZ", adjustedMeasurement.adjusted_cm, "length_height_cm"),
     WHZ: checkPlausibility(whzResult.final_z, "WHZ", visit.weight_kg, "weight_kg"),

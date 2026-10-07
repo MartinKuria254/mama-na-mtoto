@@ -78,7 +78,7 @@ export function adjustLengthHeight(
  * @param measuredLying - Whether the child was measured lying down
  * @returns The table indicator to use ("lhfa" with appropriate mode embedded in lookup)
  */
-export function selectHazardTable(ageDays: number, measuredLying: boolean): "lhfa" {
+export function selectHazardTable(_ageDays: number, _measuredLying: boolean): "lhfa" {
   // HAZ always uses lhfa table, but the mode determines whether to use
   // the length or height rows from the combined table
   return "lhfa";

@@ -7,7 +7,6 @@
  * Usage: npx tsx scripts/generate-validation-inputs.ts > tests/validation/fixtures/validation_inputs.csv
  */
 
-import { writeFileSync } from "fs";
 
 /**
  * Synthetic child record for validation.

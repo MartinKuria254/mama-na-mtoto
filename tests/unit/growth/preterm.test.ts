@@ -53,8 +53,8 @@ describe("isPreterm", () => {
   });
 
   it("uses custom threshold when provided", () => {
-    expect(isPreterm(36, 36)).toBe(false);
     expect(isPreterm(35, 36)).toBe(true);
+    expect(isPreterm(36, 36)).toBe(false);
   });
 });
 

@@ -6,7 +6,6 @@
  */
 
 import type { LmsParameters } from "./lms";
-import { WHO_DAYS_PER_MONTH, LENGTH_HEIGHT_THRESHOLD_DAYS, WHO_REFERENCE_VERSION } from "./config";
 
 /**
  * WHO table row structure (matches converted JSON format).
