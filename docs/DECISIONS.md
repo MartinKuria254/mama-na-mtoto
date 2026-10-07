@@ -116,3 +116,39 @@ WHO publishes age-based tables across split files.
 
 - **KEPI Schedule**: `src/data/kepi_schedule.json` is a placeholder. Must be reviewed and signed off by a Kenyan pediatrician before release.
 - **MUAC Thresholds**: Fixed cutoffs ($< 11.5\text{ cm}$ SAM, $11.5\text{–}12.4\text{ cm}$ MAM, $\ge 12.5\text{ cm}$ Normal) must be verified against current Kenya National Nutrition Guidelines.
+
+---
+
+## 9. Weight-for-Length/Height Discrete Row Lookup Mode
+
+### Context
+In WHO weight-for-length (`wfl`) and weight-for-height (`wfh`) tables, values are listed at discrete 0.5 cm intervals (e.g. 50.0 cm, 50.5 cm, 51.0 cm). When a child is measured at intermediate values (e.g. 50.2 cm), a lookup policy is required.
+
+### Decision
+- Default implementation uses linear interpolation between adjacent 0.5 cm rows for smooth Z-score progression without abrupt jumps.
+- Configured in `src/lib/growth/config.ts` under `WF_LOOKUP_MODE = "interpolate"`.
+- Documented in `docs/GROWTH_ENGINE.md` for clinical review.
+
+---
+
+## 10. WHO Tail Adjustment Restricted to Weight-Based Indicators
+
+### Context
+WHO Child Growth Standards specify a restricted cubic spline tail adjustment when $|Z| > 3$ to account for right-skewness of weight distributions.
+
+### Decision
+- Tail adjustment is applied strictly to `WAZ` and `WHZ` when $|Z_{\text{raw}}| > 3$.
+- `HAZ` and `HCZ` follow standard symmetric Gaussian transformations without tail adjustment, per official WHO specifications.
+
+---
+
+## 11. Developer Test Page Architecture & Mobile File Sharing
+
+### Context
+The developer test page (`/dev/growth`) allows verification of calculation engines, batch comparisons, and self-checks. It must run securely in production builds and offline on mobile.
+
+### Decision
+- Gated behind `NEXT_PUBLIC_ENABLE_DEV_TOOLS=true`. When disabled, the route is inactive and no link appears on the home screen.
+- State is 100% in-memory; no persistence to local databases.
+- File export and download on native Android utilizes `@capacitor/filesystem` (writing to cache) combined with `@capacitor/share` for native OS sharing, with automatic Blob download fallback in web browsers.
+- `next.config.ts` includes `trailingSlash: true` to ensure static page resolution inside Android local WebView assets.
