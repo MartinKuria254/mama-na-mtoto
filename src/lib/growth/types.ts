@@ -22,6 +22,7 @@ export type Indicator = "WAZ" | "HAZ" | "WHZ" | "HCZ";
 /**
  * Growth classification categories based on Z-score thresholds.
  * Per FR4: Z < -3 severely_low; -3 <= Z < -2 low; -2 <= Z <= 2 normal; Z > 2 high
+ * HAZ special case: normal extends to +3 (WHO treats stunting/tall differently)
  */
 export type Category = "severely_low" | "low" | "normal" | "high";
 
