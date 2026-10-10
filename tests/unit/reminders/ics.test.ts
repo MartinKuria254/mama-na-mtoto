@@ -83,14 +83,14 @@ describe("ICS Calendar Export", () => {
       {
         id: "evt-1",
         summary: "Vaccine; Dose 1",
-        description: "Important: Bring vaccination card",
+        description: "Important, bring card \\ notes",
         startDate: "2023-01-15",
       },
     ];
 
     const ics = generateIcsCalendar(events);
     expect(ics).toContain("SUMMARY:Vaccine\\; Dose 1");
-    expect(ics).toContain("DESCRIPTION:Important\\: Bring vaccination card");
+    expect(ics).toContain("DESCRIPTION:Important\\, bring card \\\\ notes");
   });
 
   it("escapes newlines in description", () => {
@@ -143,5 +143,154 @@ describe("ICS Calendar Export", () => {
     const ics = generateIcsCalendar(events);
     expect(ics).toContain("UID:evt-1@mamanamtoto.ke");
     expect(ics).toContain("UID:evt-2@mamanamtoto.ke");
+  });
+
+  it("includes VALARM reminders for lead and on-date", () => {
+    const events = [
+      {
+        id: "evt-1",
+        summary: "BCG Vaccine",
+        description: "BCG vaccination",
+        startDate: "2023-01-15",
+      },
+    ];
+
+    const ics = generateIcsCalendar(events);
+    expect(ics).toContain("BEGIN:VALARM");
+    expect(ics).toContain("ACTION:DISPLAY");
+    expect(ics).toContain("TRIGGER:-P3D"); // 3 days before
+    expect(ics).toContain("TRIGGER:-PT0H"); // Morning of
+    expect(ics).toContain("END:VALARM");
+  });
+
+  it("uses CRLF line endings per RFC 5545", () => {
+    const events = [
+      {
+        id: "evt-1",
+        summary: "Test",
+        description: "Test",
+        startDate: "2023-01-15",
+      },
+    ];
+
+    const ics = generateIcsCalendar(events);
+    expect(ics).toContain("\r\n");
+    // Count CRLF occurrences
+    const crlfCount = (ics.match(/\r\n/g) || []).length;
+    expect(crlfCount).toBeGreaterThan(0);
+  });
+
+  it("folds long lines at 75 octets", () => {
+    const longDescription = "A".repeat(100);
+    const events = [
+      {
+        id: "evt-1",
+        summary: "Test",
+        description: longDescription,
+        startDate: "2023-01-15",
+      },
+    ];
+
+    const ics = generateIcsCalendar(events);
+    // Check that lines are folded (space continuation character)
+    expect(ics).toContain("\r\n ");
+  });
+
+  it("uses all-day events (DATE format, not DATETIME)", () => {
+    const events = [
+      {
+        id: "evt-1",
+        summary: "Test",
+        description: "Test",
+        startDate: "2023-01-15",
+      },
+    ];
+
+    const ics = generateIcsCalendar(events);
+    expect(ics).toContain("DTSTART;VALUE=DATE:20230115");
+    expect(ics).not.toContain("DTSTART;VALUE=DATE-TIME");
+  });
+
+  it("sets end date to next day for all-day events", () => {
+    const events = [
+      {
+        id: "evt-1",
+        summary: "Test",
+        description: "Test",
+        startDate: "2023-01-15",
+      },
+    ];
+
+    const ics = generateIcsCalendar(events);
+    expect(ics).toContain("DTEND;VALUE=DATE:20230116"); // Next day
+  });
+
+  it("can disable lead reminder", () => {
+    const events = [
+      {
+        id: "evt-1",
+        summary: "Test",
+        description: "Test",
+        startDate: "2023-01-15",
+        includeLeadReminder: false,
+      },
+    ];
+
+    const ics = generateIcsCalendar(events);
+    // Should only have on-date reminder (one VALARM)
+    const valarmCount = (ics.match(/BEGIN:VALARM/g) || []).length;
+    expect(valarmCount).toBe(1);
+  });
+
+  it("can disable on-date reminder", () => {
+    const events = [
+      {
+        id: "evt-1",
+        summary: "Test",
+        description: "Test",
+        startDate: "2023-01-15",
+        includeOnDateReminder: false,
+      },
+    ];
+
+    const ics = generateIcsCalendar(events);
+    // Should only have lead reminder (one VALARM)
+    const valarmCount = (ics.match(/BEGIN:VALARM/g) || []).length;
+    expect(valarmCount).toBe(1);
+  });
+
+  it("parses and validates RFC 5545 compliance with node-ical parser", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const ical = require("node-ical");
+    const events = [
+      {
+        id: "child1-BCG",
+        summary: "Mama na Mtoto: BCG due",
+        description: "Vaccine: BCG\nRoute: Intradermal\nDosage: 0.05 ml",
+        startDate: "2023-01-15",
+      },
+    ];
+
+    const ics = generateIcsCalendar(events);
+    const parsed = ical.sync.parseICS(ics);
+
+    // Find the VEVENT in the parsed components
+    const parsedEvent = Object.values(parsed).find(
+      (comp: unknown) => (comp as { type: string }).type === "VEVENT"
+    ) as {
+      uid: string;
+      summary: string;
+      description: string;
+      datetype: string;
+      alarms?: Array<{ type: string; trigger: string }>;
+    };
+
+    expect(parsedEvent).toBeDefined();
+    expect(parsedEvent.uid).toBe("child1-BCG@mamanamtoto.ke");
+    expect(parsedEvent.summary).toBe("Mama na Mtoto: BCG due");
+    expect(parsedEvent.description).toContain("Vaccine: BCG");
+    expect(parsedEvent.datetype).toBe("date");
+    expect(parsedEvent.alarms).toBeDefined();
+    expect(parsedEvent.alarms?.length).toBe(2);
   });
 });

@@ -114,5 +114,29 @@ WHO publishes age-based tables across split files.
 
 ## 8. Clinical Sign-Off Requirement Flags
 
-- **KEPI Schedule**: `src/data/kepi_schedule.json` is a placeholder. Must be reviewed and signed off by a Kenyan pediatrician before release.
+- **KEPI Schedule**: `src/data/kepi_schedule.json` is transcribed from MOH Kenya 2023. Must be reviewed and signed off by a Kenyan pediatrician before release.
 - **MUAC Thresholds**: Fixed cutoffs ($< 11.5\text{ cm}$ SAM, $11.5\text{–}12.4\text{ cm}$ MAM, $\ge 12.5\text{ cm}$ Normal) must be verified against current Kenya National Nutrition Guidelines.
+- **KEPI Engine Configuration**: All constants in `src/lib/kepi/config.ts` marked "UNREVIEWED ENGINEERING DEFAULT" need clinician review. See `docs/KEPI_ENGINE.md` section 10 for the full list.
+
+---
+
+## 9. KEPI Immunization Engine Architecture
+
+### 9.1 Derived Status is Never Stored
+- Vaccine dose status (administered, due, overdue, etc.) and scheduled immunization dates are NEVER persisted in SQLite.
+- They are computed at read-time from administered records plus the KEPI schedule in `src/data/kepi_schedule.json`.
+- This ensures that schedule updates (e.g., new MOH guidance) immediately apply to all children without data migration.
+
+### 9.2 Schedule is Data, Not Code
+- The vaccine schedule lives in `src/data/kepi_schedule.json`, not in TypeScript code.
+- This allows clinicians to review and update the schedule without touching the engine logic.
+- Versioning is tracked via `schedule_version` in the data file.
+
+### 9.3 Do Not Add Doses or Limits Not in Source
+- Do not add maximum ages the source table does not state (e.g., rotavirus age limits that may exist in full MoH guidance but are not in the transcribed table).
+- All such additions must be confirmed by a clinician and documented in `docs/KEPI_ENGINE.md`.
+
+### 9.4 Dev-Only ICS Parser Library: `node-ical` (v0.27.3, Apache-2.0)
+- **Selection**: `node-ical` added as a `devDependency` for test validation.
+- **Rationale & License**: Open source under Apache-2.0 license, widely maintained with synchronous parsing (`node-ical.sync.parseICS`), and strictly used inside test harnesses (`tests/unit/reminders/ics.test.ts`). Zero runtime bundle impact. Validates RFC 5545 adherence (VEVENT, VALUE=DATE, VALARM alarms, UID format).
+
