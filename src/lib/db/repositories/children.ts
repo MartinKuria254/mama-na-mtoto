@@ -29,6 +29,8 @@ export class InMemoryChildrenRepository implements ChildrenRepository {
     const now = new Date().toISOString();
     const child: Child = {
       ...data,
+      malaria_vaccine_area: data.malaria_vaccine_area ?? "unknown",
+      yellow_fever_area: data.yellow_fever_area ?? "unknown",
       created_at: now,
       updated_at: now,
     };

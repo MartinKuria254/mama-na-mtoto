@@ -19,6 +19,8 @@ export interface VaccineDoseDefinition {
   route?: string;
   site?: string;
   min_interval_days_from_previous?: number;
+  sex_applicability?: "male" | "female" | "both";
+  condition?: null | "malaria_area" | "yellow_fever_area" | "outbreak_or_hiv";
 }
 
 export interface MilestoneDefinition {
