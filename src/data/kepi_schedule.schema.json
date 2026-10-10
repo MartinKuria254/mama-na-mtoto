@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mamanamtoto.ke/schemas/kepi_schedule.schema.json",
+  "title": "KEPI routine immunization schedule",
+  "type": "object",
+  "required": ["schedule_version", "source", "transcription_notes", "doses"],
+  "additionalProperties": true,
+  "properties": {
+    "schedule_version": { "type": "string", "const": "moh-kenya-2023-1" },
+    "source": {
+      "type": "object",
+      "required": ["title", "table_reference", "authority", "access_date"],
+      "properties": {
+        "title": { "type": "string" },
+        "table_reference": { "type": "string" },
+        "authority": { "type": "string" },
+        "access_date": { "type": "string" }
+      }
+    },
+    "transcription_notes": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "doses": {
+      "type": "array",
+      "minItems": 28,
+      "maxItems": 28,
+      "items": { "$ref": "#/$defs/dose" }
+    }
+  },
+  "$defs": {
+    "age": {
+      "type": "object",
+      "required": ["unit", "value"],
+      "properties": {
+        "unit": { "enum": ["days", "weeks", "months", "years"] },
+        "value": { "type": "number" }
+      }
+    },
+    "dose": {
+      "type": "object",
+      "required": [
+        "code",
+        "vaccine_group",
+        "name",
+        "name_sw",
+        "dose_number",
+        "contact_number",
+        "recommended_age",
+        "min_age",
+        "max_age",
+        "min_interval_after",
+        "sex_applicability",
+        "condition",
+        "dosage",
+        "route",
+        "catch_up_allowed",
+        "source_note"
+      ],
+      "properties": {
+        "code": { "type": "string" },
+        "vaccine_group": { "type": "string" },
+        "name": { "type": "string" },
+        "name_sw": { "type": ["string", "null"] },
+        "dose_number": { "type": "integer" },
+        "contact_number": { "type": "integer" },
+        "recommended_age": { "$ref": "#/$defs/age" },
+        "min_age": { "$ref": "#/$defs/age" },
+        "max_age": { "anyOf": [{ "$ref": "#/$defs/age" }, { "type": "null" }] },
+        "min_interval_after": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": ["dose_code", "unit", "value"],
+              "properties": {
+                "dose_code": { "type": "string" },
+                "unit": { "enum": ["days", "weeks", "months", "years"] },
+                "value": { "type": "number" }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "sex_applicability": { "enum": ["male", "female", "both"] },
+        "condition": {
+          "anyOf": [
+            { "enum": ["malaria_area", "yellow_fever_area", "outbreak_or_hiv"] },
+            { "type": "null" }
+          ]
+        },
+        "dosage": { "type": "string" },
+        "route": { "type": "string" },
+        "catch_up_allowed": { "type": "boolean" },
+        "source_note": { "type": "string" }
+      }
+    }
+  }
+}

@@ -20,6 +20,8 @@ describe("InMemoryDatabase Repositories", () => {
       birth_weight_kg: 1,
       birth_length_cm: 1,
       birth_head_circumference_cm: 1,
+      malaria_vaccine_area: "unknown",
+      yellow_fever_area: "unknown",
     });
 
     expect(child.first_name).toBe("SYNTHETIC");

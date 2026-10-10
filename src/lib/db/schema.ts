@@ -23,6 +23,8 @@ export interface Child {
   birth_weight_kg: number; // e.g., 3.2
   birth_length_cm?: number | null;
   birth_head_circumference_cm?: number | null;
+  malaria_vaccine_area: "yes" | "no" | "unknown"; // For malaria vaccine applicability
+  yellow_fever_area: "yes" | "no" | "unknown"; // For yellow fever vaccine applicability
   created_at: string; // ISO timestamp
   updated_at: string; // ISO timestamp
 }
@@ -94,6 +96,8 @@ CREATE TABLE IF NOT EXISTS children (
   birth_weight_kg REAL NOT NULL,
   birth_length_cm REAL,
   birth_head_circumference_cm REAL,
+  malaria_vaccine_area TEXT NOT NULL DEFAULT 'unknown' CHECK(malaria_vaccine_area IN ('yes', 'no', 'unknown')),
+  yellow_fever_area TEXT NOT NULL DEFAULT 'unknown' CHECK(yellow_fever_area IN ('yes', 'no', 'unknown')),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

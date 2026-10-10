@@ -1,59 +1,283 @@
 /**
- * Local Notification and Reminder Scheduler.
+ * Local Notification Scheduler (Capacitor-aware).
  *
- * Schedules inexact on-device notifications for upcoming child welfare clinic visits
- * and immunization milestones within a rolling 30-60 day window.
+ * This is the ONLY file in the vaccine engine that has Capacitor dependencies.
+ * All reminder planning logic lives in planner.ts (pure function).
  *
- * ANDROID CONSTRAINT:
- * Uses inexact local notifications (Capacitor Local Notifications plugin).
- * Avoids Android `SCHEDULE_EXACT_ALARM` and `USE_EXACT_ALARM` permissions to prevent
- * excessive battery consumption and Google Play policy restrictions.
+ * This adapter:
+ * - Requests notification permissions
+ * - Creates Android notification channel with private visibility
+ * - Cancels previously scheduled notifications
+ * - Schedules planned reminders using inexact timing (allowWhileIdle: true)
+ * - Returns a report of scheduled/dropped count and permission state
+ *
+ * Safe to call repeatedly (idempotent). No-op on web with clear result.
+ *
+ * Call syncReminders() on:
+ * - App launch
+ * - After any immunization record change
+ * - After any child record change
+ * - After settings change
  */
 
-/** Native scheduling will use `@capacitor/local-notifications` when this stub is implemented. */
+import { Capacitor } from "@capacitor/core";
+import { LocalNotifications } from "@capacitor/local-notifications";
+import type { PlannedReminder, PlannerOutput } from "./planner";
+import {
+  NOTIFICATION_CHANNEL_ID,
+  NOTIFICATION_CHANNEL_NAME,
+  NOTIFICATION_CHANNEL_VISIBILITY_PRIVATE,
+} from "../kepi/config";
 
-export interface ScheduledReminder {
-  id: number;
-  childId: string;
-  title: string;
-  body: string;
-  targetDate: string; // ISO date YYYY-MM-DD
-  reminderType: "clinic_visit" | "immunization" | "growth_monitoring";
-}
-
-export interface ReminderWindowConfig {
-  minDaysAhead: number; // e.g. 0 (today)
-  maxDaysAhead: number; // e.g. 60 (rolling 60-day horizon)
-}
-
-export const DEFAULT_REMINDER_WINDOW: ReminderWindowConfig = {
-  minDaysAhead: 1,
-  maxDaysAhead: 60,
-};
-
-/**
- * Synchronizes upcoming clinic and immunization reminders within the rolling 30-60 day window.
- *
- * @param reminders - List of candidate reminders to schedule.
- * @param window - Active scheduling window configuration.
- * @throws Error("not implemented")
- */
-export async function syncRollingReminders(
-  _reminders: ScheduledReminder[],
-  _window: ReminderWindowConfig = DEFAULT_REMINDER_WINDOW
-): Promise<void> {
-  // TODO: Request notification permission if needed (Android 13+ POST_NOTIFICATIONS)
-  // and schedule inexact notification alarms through LocalNotifications.
-  throw new Error("not implemented: syncRollingReminders");
+export interface SyncReport {
+  scheduledCount: number;
+  droppedCount: number;
+  permissionState: "granted" | "denied" | "prompt" | "web";
 }
 
 /**
- * Cancels scheduled local notifications for a specific child or reminder ID.
+ * Synchronizes planned reminders to the device's local notification system.
  *
- * @param notificationId - Integer notification identifier.
- * @throws Error("not implemented")
+ * @param planned - Output from planReminders()
+ * @returns Report of what was scheduled and permission state
  */
-export async function cancelReminder(_notificationId: number): Promise<void> {
-  // TODO: Cancel notification via LocalNotifications.cancel
-  throw new Error("not implemented: cancelReminder");
+export async function syncReminders(planned: PlannerOutput): Promise<SyncReport> {
+  // Web: no-op with clear result
+  if (!Capacitor.isNativePlatform()) {
+    return {
+      scheduledCount: 0,
+      droppedCount: planned.droppedCount,
+      permissionState: "web",
+    };
+  }
+
+  // Check and request permission
+  const permissionState = await ensurePermission();
+  if (permissionState === "denied") {
+    return {
+      scheduledCount: 0,
+      droppedCount: planned.reminders.length + planned.droppedCount,
+      permissionState: "denied",
+    };
+  }
+
+  // Create notification channel (Android)
+  await createNotificationChannel();
+
+  // Cancel all previously scheduled notifications from this app
+  await cancelAll();
+
+  // Schedule planned reminders
+  let scheduledCount = 0;
+  for (const reminder of planned.reminders) {
+    if (reminder.dropped) continue;
+
+    const success = await scheduleNotification(reminder);
+    if (success) {
+      scheduledCount++;
+    }
+  }
+
+  return {
+    scheduledCount,
+    droppedCount: planned.droppedCount,
+    permissionState,
+  };
 }
+
+/**
+ * Ensures notification permission is granted.
+ */
+async function ensurePermission(): Promise<"granted" | "denied" | "prompt"> {
+  const permissions = await LocalNotifications.checkPermissions();
+
+  if (permissions.display === "granted") {
+    return "granted";
+  }
+
+  if (permissions.display === "denied") {
+    return "denied";
+  }
+
+  // Request permission
+  const result = await LocalNotifications.requestPermissions();
+  return result.display === "granted" ? "granted" : "denied";
+}
+
+/**
+ * Creates Android notification channel with private visibility.
+ */
+async function createNotificationChannel(): Promise<void> {
+  // Capacitor 8.3.0+ automatically creates channels, but we configure visibility
+  // Use the channel API to set visibility to private (0) for child data privacy
+  try {
+    await LocalNotifications.createChannel({
+      id: NOTIFICATION_CHANNEL_ID,
+      name: NOTIFICATION_CHANNEL_NAME,
+      visibility: NOTIFICATION_CHANNEL_VISIBILITY_PRIVATE,
+      importance: 4, // IMPORTANCE_DEFAULT
+      sound: "default",
+      lights: true,
+      vibration: true,
+    });
+  } catch (error) {
+    console.warn("Failed to create notification channel:", error);
+    // Channel may already exist, continue
+  }
+}
+
+/**
+ * Schedules a single notification.
+ */
+async function scheduleNotification(reminder: PlannedReminder): Promise<boolean> {
+  try {
+    // Parse target date and time
+    const [year, month, day] = reminder.targetDate.split("-").map(Number);
+    const [hour, minute] = reminder.time.split(":").map(Number);
+
+    const scheduleDate = new Date(Date.UTC(year, month - 1, day, hour, minute));
+
+    // Build notification title and body
+    const title = buildNotificationTitle(reminder);
+    const body = buildNotificationBody(reminder);
+
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: reminder.id,
+          title,
+          body,
+          schedule: {
+            at: scheduleDate,
+            allowWhileIdle: true, // Inexact timing, allow during Doze
+          },
+          sound: "default",
+          smallIcon: "ic_stat_notification",
+          channelId: NOTIFICATION_CHANNEL_ID,
+          extra: {
+            childId: reminder.childId,
+            vaccineCodes: reminder.vaccineCodes.join(","),
+          },
+        },
+      ],
+    });
+
+    return true;
+  } catch (error) {
+    console.error("Failed to schedule notification:", error);
+    return false;
+  }
+}
+
+/**
+ * Builds notification title.
+ * Generic text by default; includes child name if settings allow.
+ */
+function buildNotificationTitle(reminder: PlannedReminder): string {
+  if (reminder.vaccineCodes.length === 1) {
+    return `Mama na Mtoto: ${reminder.doseNames[0]} due`;
+  }
+  return "Mama na Mtoto: Vaccines due";
+}
+
+/**
+ * Builds notification body.
+ */
+function buildNotificationBody(reminder: PlannedReminder): string {
+  if (reminder.vaccineCodes.length === 1) {
+    const doseName = reminder.doseNames[0];
+    if (reminder.kind === "lead") {
+      return `${doseName} is coming up on ${reminder.targetDate}`;
+    }
+    if (reminder.kind === "nudge") {
+      return `${doseName} was due on ${reminder.targetDate}. Don't forget!`;
+    }
+    return `${doseName} is due today`;
+  }
+
+  // Multiple doses grouped
+  const names = reminder.doseNames.join(", ");
+  if (reminder.kind === "lead") {
+    return `Vaccines coming up on ${reminder.targetDate}: ${names}`;
+  }
+  if (reminder.kind === "nudge") {
+    return `Vaccines were due on ${reminder.targetDate}: ${names}`;
+  }
+  return `Vaccines due today: ${names}`;
+}
+
+/**
+ * Cancels all scheduled notifications from this app.
+ */
+export async function cancelAll(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) {
+    return;
+  }
+
+  try {
+    // Get all pending and cancel them
+    const pending = await LocalNotifications.getPending();
+    if (pending.notifications.length > 0) {
+      await LocalNotifications.cancel({ notifications: pending.notifications });
+    }
+  } catch (error) {
+    console.error("Failed to cancel notifications:", error);
+  }
+}
+
+/**
+ * Gets a summary of pending notifications.
+ */
+export async function getPendingSummary(): Promise<{ count: number; notifications: Array<{ id: number }> }> {
+  if (!Capacitor.isNativePlatform()) {
+    return { count: 0, notifications: [] };
+  }
+
+  try {
+    const pending = await LocalNotifications.getPending();
+    return {
+      count: pending.notifications.length,
+      notifications: pending.notifications,
+    };
+  } catch (error) {
+    console.error("Failed to get pending notifications:", error);
+    return { count: 0, notifications: [] };
+  }
+}
+
+/**
+ * Fires a test notification in 1 minute (for dev tools).
+ */
+export async function fireTestReminder(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) {
+    return false;
+  }
+
+  try {
+    const testDate = new Date(Date.now() + 60 * 1000); // 1 minute from now
+
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: 999999, // Reserved test ID
+          title: "Mama na Mtoto: Test Reminder",
+          body: "This is a test notification from the vaccine engine.",
+          schedule: {
+            at: testDate,
+            allowWhileIdle: true,
+          },
+          sound: "default",
+          smallIcon: "ic_stat_notification",
+          channelId: NOTIFICATION_CHANNEL_ID,
+        },
+      ],
+    });
+
+    return true;
+  } catch (error) {
+    console.error("Failed to fire test reminder:", error);
+    return false;
+  }
+}
+
+
