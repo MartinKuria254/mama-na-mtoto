@@ -5,62 +5,120 @@
  * and Kenya MOH 216 guidelines.
  */
 
-export type GrowthIndicator = "wfa" | "haz" | "whz" | "hcz";
+import type { Indicator, Category, ClassificationResult } from "./types";
+import { Z_SCORE_BOUNDARIES } from "./config";
 
-export type WeightForAgeClassification =
-  | "severe_underweight" // Z < -3
-  | "underweight" // -3 <= Z < -2
-  | "normal" // -2 <= Z <= +1
-  | "growth_problem_review"; // Z > +1 (may represent overweight; assess with WHZ)
+/**
+ * Classifies a Z-score into a category based on WHO thresholds.
+ *
+ * Per FR4: Z < -3 severely_low; -3 <= Z < -2 low; -2 <= Z <= 2 normal; Z > 2 high
+ * Boundary inclusivity: lower bounds inclusive, upper bounds exclusive for "low" and "high"
+ * HAZ special case: normal extends to +3 (WHO treats stunting/tall differently)
+ *
+ * @param zScore - The calculated Z-score
+ * @param indicator - The growth indicator (affects HAZ upper bound)
+ * @returns The classification category
+ */
+export function classifyZScore(zScore: number, indicator: Indicator): Category {
+  const { SEVERELY_LOW_UPPER, LOW_UPPER, NORMAL_UPPER } = Z_SCORE_BOUNDARIES;
 
-export type HeightForAgeClassification =
-  | "severely_stunted" // Z < -3
-  | "stunted" // -3 <= Z < -2
-  | "normal" // -2 <= Z <= +3
-  | "tall"; // Z > +3
+  // HAZ has a different upper bound for normal (inclusive +3 instead of +2)
+  const normalUpper = indicator === "HAZ" ? 3 : NORMAL_UPPER;
 
-export type WeightForHeightClassification =
-  | "sam" // Severe Acute Malnutrition / Severely Wasted (Z < -3 or presence of bilateral pitting oedema)
-  | "mam" // Moderate Acute Malnutrition / Moderately Wasted (-3 <= Z < -2)
-  | "normal" // -2 <= Z <= +1
-  | "risk_of_overweight" // +1 < Z <= +2
-  | "overweight" // +2 < Z <= +3
-  | "obese"; // Z > +3
+  if (zScore < SEVERELY_LOW_UPPER) {
+    return "severely_low";
+  }
 
-export type HeadCircumferenceClassification =
-  | "severe_microcephaly" // Z < -3
-  | "microcephaly" // -3 <= Z < -2
-  | "normal" // -2 <= Z <= +2
-  | "macrocephaly"; // Z > +2
+  if (zScore < LOW_UPPER) {
+    return "low";
+  }
 
-export type AnyGrowthClassification =
-  | WeightForAgeClassification
-  | HeightForAgeClassification
-  | WeightForHeightClassification
-  | HeadCircumferenceClassification;
+  if (zScore <= normalUpper) {
+    return "normal";
+  }
 
-export interface ClassificationResult {
-  indicator: GrowthIndicator;
-  zScore: number;
-  classification: AnyGrowthClassification;
-  clinicalNote: string;
-  actionRecommended: string;
+  return "high";
 }
 
 /**
- * Classifies a calculated Z-score for a given growth indicator.
+ * Gets a clinical note for a given classification.
  *
- * @param indicator - The growth indicator (wfa, haz, whz, hcz).
- * @param zScore - The calculated Z-score.
- * @param hasBilateralOedema - Whether bilateral pitting oedema is clinically present (automatically classifies WHZ as SAM).
- * @returns ClassificationResult with clinical guidance.
- * @throws Error("not implemented")
+ * UNREVIEWED ENGINEERING DEFAULT: These notes need clinician review.
  */
-export function classifyZScore(
-  _indicator: GrowthIndicator,
-  _zScore: number,
-  _hasBilateralOedema = false
+export function getClinicalNote(
+  indicator: Indicator,
+  classification: Category
+): string {
+  const indicatorNames: Record<Indicator, string> = {
+    WAZ: "Weight-for-age",
+    HAZ: "Height-for-age",
+    WHZ: "Weight-for-height",
+    HCZ: "Head circumference-for-age",
+  };
+
+  const indicatorName = indicatorNames[indicator];
+
+  switch (classification) {
+    case "severely_low":
+      return `${indicatorName} is severely below normal. Immediate clinical evaluation recommended.`;
+    case "low":
+      return `${indicatorName} is below normal. Monitor growth and nutrition.`;
+    case "normal":
+      return `${indicatorName} is within normal range.`;
+    case "high":
+      return `${indicatorName} is above normal. Assess for overweight or other factors.`;
+    default:
+      return "";
+  }
+}
+
+/**
+ * Gets a recommended action for a given classification.
+ *
+ * UNREVIEWED ENGINEERING DEFAULT: These actions need clinician review.
+ */
+export function getRecommendedAction(
+  indicator: Indicator,
+  classification: Category
+): string {
+  switch (classification) {
+    case "severely_low":
+      return "Refer to health facility for comprehensive assessment.";
+    case "low":
+      return "Provide nutritional counseling and schedule follow-up visit.";
+    case "normal":
+      return "Continue routine growth monitoring.";
+    case "high":
+      return "Assess feeding practices and provide nutrition guidance.";
+    default:
+      return "";
+  }
+}
+
+/**
+ * Classifies a Z-score with full clinical context.
+ *
+ * @param indicator - The growth indicator
+ * @param zScore - The calculated Z-score
+ * @param hasBilateralOedema - Whether bilateral pitting oedema is clinically present (automatically classifies WHZ as severely_low)
+ * @returns ClassificationResult with clinical guidance
+ */
+export function classifyZScoreFull(
+  indicator: Indicator,
+  zScore: number,
+  hasBilateralOedema = false
 ): ClassificationResult {
-  // TODO: Implement WHO threshold classification with clinical review from a pediatrician before release.
-  throw new Error("not implemented: classifyZScore");
+  // Bilateral oedema automatically classifies as severely low for weight-based indicators
+  const classification =
+    hasBilateralOedema && (indicator === "WAZ" || indicator === "WHZ")
+      ? "severely_low"
+      : classifyZScore(zScore, indicator);
+
+  return {
+    indicator,
+    zScore,
+    classification,
+    clinicalNote: getClinicalNote(indicator, classification),
+    actionRecommended: getRecommendedAction(indicator, classification),
+  };
 }
