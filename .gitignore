@@ -56,3 +56,4 @@ data-source/who/*
 !data-source/who/.gitkeep
 !data-source/who/README.md
 
+next-env.d.ts
