@@ -8,14 +8,10 @@
 
 import { addAge, addDays } from "../utils/date";
 import { DUE_SOON_DAYS } from "./config";
-import {
-  getKepiSchedule,
-  type DoseStatus,
-  type ScheduleResult,
-} from "./schedule";
+import { getKepiSchedule, type ScheduleResult } from "./schedule";
 import type { AdministeredRecord, VaccineChild } from "./types";
 
-export type { DoseStatus, ScheduleResult };
+export type { DoseStatus, ScheduleResult } from "./schedule";
 
 export type EntryWarningCode =
   | "future_date"

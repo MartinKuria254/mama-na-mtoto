@@ -4,10 +4,18 @@
 
 import type { Child } from "../schema";
 
+export type CreateChildInput = Omit<
+  Child,
+  "created_at" | "updated_at" | "malaria_vaccine_area" | "yellow_fever_area"
+> & {
+  malaria_vaccine_area?: "yes" | "no" | "unknown";
+  yellow_fever_area?: "yes" | "no" | "unknown";
+};
+
 export interface ChildrenRepository {
   findById(id: string): Promise<Child | null>;
   findAll(): Promise<Child[]>;
-  create(child: Omit<Child, "created_at" | "updated_at">): Promise<Child>;
+  create(child: CreateChildInput): Promise<Child>;
   update(id: string, updates: Partial<Omit<Child, "id" | "created_at">>): Promise<Child | null>;
   delete(id: string): Promise<boolean>;
 }
@@ -25,7 +33,7 @@ export class InMemoryChildrenRepository implements ChildrenRepository {
     );
   }
 
-  async create(data: Omit<Child, "created_at" | "updated_at">): Promise<Child> {
+  async create(data: CreateChildInput): Promise<Child> {
     const now = new Date().toISOString();
     const child: Child = {
       ...data,
