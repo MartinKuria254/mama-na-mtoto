@@ -1,5 +1,37 @@
 import { describe, it, expect } from "vitest";
-import { calculatePureLmsZScore, calculateAdjustedZScore, lookupLms } from "@/lib/growth/lms";
+import { calculatePureLmsZScore, calculateAdjustedZScore, computeSdValue } from "@/lib/growth/lms";
+
+describe("computeSdValue", () => {
+  it("computes SD value for L = 1 (normal distribution)", () => {
+    // For L = 1: SDk = M * (1 + S * k)
+    const M = 10;
+    const L = 1;
+    const S = 0.1;
+    expect(computeSdValue(M, L, S, 0)).toBeCloseTo(10, 7); // SD0 = M
+    expect(computeSdValue(M, L, S, 1)).toBeCloseTo(11, 7); // SD1 = M * 1.1
+    expect(computeSdValue(M, L, S, 2)).toBeCloseTo(12, 7); // SD2 = M * 1.2
+    expect(computeSdValue(M, L, S, 3)).toBeCloseTo(13, 7); // SD3 = M * 1.3
+  });
+
+  it("computes SD value for L = 0 (log-normal)", () => {
+    // For L = 0: SDk = M * exp(S * k)
+    const M = 10;
+    const L = 0;
+    const S = 0.1;
+    expect(computeSdValue(M, L, S, 0)).toBeCloseTo(10, 6); // SD0 = M
+    expect(computeSdValue(M, L, S, 1)).toBeCloseTo(10 * Math.exp(0.1), 6);
+    expect(computeSdValue(M, L, S, -1)).toBeCloseTo(10 * Math.exp(-0.1), 6);
+  });
+
+  it("computes SD value for L = 0.5 (square-root transformation)", () => {
+    const M = 4;
+    const L = 0.5;
+    const S = 0.1;
+    const SD2 = computeSdValue(M, L, S, 2);
+    // SD2 = 4 * (1 + 0.5 * 0.1 * 2)^(1/0.5) = 4 * (1.1)^2 = 4 * 1.21 = 4.84
+    expect(SD2).toBeCloseTo(4.84, 6);
+  });
+});
 
 describe("calculatePureLmsZScore", () => {
   // SYNTHETIC TEST CASES: Hand-calculated values with clear mathematical derivation
@@ -101,16 +133,73 @@ describe("calculatePureLmsZScore", () => {
       expect(() => calculatePureLmsZScore(10, 1, 10, -0.1)).toThrow(/strictly positive/);
     });
   });
+});
 
-  describe("stubs behavior", () => {
-    it("calculateAdjustedZScore throws not implemented", () => {
-      expect(() =>
-        calculateAdjustedZScore(5.0, { L: 1, M: 5, S: 0.1 })
-      ).toThrow("not implemented: calculateAdjustedZScore");
-    });
+describe("calculateAdjustedZScore", () => {
+  it("returns raw Z when within ±3 SD", () => {
+    const params = { L: 1, M: 10, S: 0.1, SD3neg: 7, SD2neg: 8, SD1neg: 9, SD0: 10, SD1: 11, SD2: 12, SD3: 13 };
+    const y = 11; // Z = +1
+    expect(calculateAdjustedZScore(y, params)).toBeCloseTo(1, 7);
+  });
 
-    it("lookupLms throws not implemented", () => {
-      expect(() => lookupLms("wfa", "boys", 30)).toThrow("not implemented: lookupLms");
-    });
+  it("applies tail adjustment for Z > 3 (positive tail)", () => {
+    const params = { L: 1, M: 10, S: 0.1, SD3neg: 7, SD2neg: 8, SD1neg: 9, SD0: 10, SD1: 11, SD2: 12, SD3: 13 };
+    // At SD3, y = 13, Z = 3
+    // At SD3 + (SD3 - SD2) = 13 + 1 = 14, expected Z = 4
+    const y = 14;
+    const adjusted = calculateAdjustedZScore(y, params);
+    expect(adjusted).toBeCloseTo(4, 7);
+  });
+
+  it("applies tail adjustment for Z < -3 (negative tail)", () => {
+    const params = { L: 1, M: 10, S: 0.1, SD3neg: 7, SD2neg: 8, SD1neg: 9, SD0: 10, SD1: 11, SD2: 12, SD3: 13 };
+    // At SD3neg, y = 7, Z = -3
+    // At SD3neg - (SD2neg - SD3neg) = 7 - 1 = 6, expected Z = -4
+    const y = 6;
+    const adjusted = calculateAdjustedZScore(y, params);
+    expect(adjusted).toBeCloseTo(-4, 7);
+  });
+
+  it("is continuous at Z = 3 boundary", () => {
+    const params = { L: 1, M: 10, S: 0.1, SD3neg: 7, SD2neg: 8, SD1neg: 9, SD0: 10, SD1: 11, SD2: 12, SD3: 13 };
+    const yAtBoundary = 13; // SD3
+    const adjusted = calculateAdjustedZScore(yAtBoundary, params);
+    expect(adjusted).toBeCloseTo(3, 7);
+  });
+
+  it("is continuous at Z = -3 boundary", () => {
+    const params = { L: 1, M: 10, S: 0.1, SD3neg: 7, SD2neg: 8, SD1neg: 9, SD0: 10, SD1: 11, SD2: 12, SD3: 13 };
+    const yAtBoundary = 7; // SD3neg
+    const adjusted = calculateAdjustedZScore(yAtBoundary, params);
+    expect(adjusted).toBeCloseTo(-3, 7);
+  });
+
+  it("works with L = 0 (log-normal distribution)", () => {
+    const params = { L: 0, M: 10, S: 0.1, SD3neg: 7, SD2neg: 8, SD1neg: 9, SD0: 10, SD1: 11, SD2: 12, SD3: 13 };
+    // For L = 0, SD3 = M * exp(S * 3) = 10 * exp(0.3) ≈ 13.4986
+    // At y = SD3 + (SD3 - SD2), should get Z ≈ 4
+    const SD3 = 10 * Math.exp(0.1 * 3);
+    const SD2 = 10 * Math.exp(0.1 * 2);
+    const y = SD3 + (SD3 - SD2);
+    const adjusted = calculateAdjustedZScore(y, params);
+    expect(adjusted).toBeCloseTo(4, 6);
+  });
+
+  it("produces monotonic increasing Z for increasing y (positive tail)", () => {
+    const params = { L: 1, M: 10, S: 0.1, SD3neg: 7, SD2neg: 8, SD1neg: 9, SD0: 10, SD1: 11, SD2: 12, SD3: 13 };
+    const z13 = calculateAdjustedZScore(13, params);
+    const z14 = calculateAdjustedZScore(14, params);
+    const z15 = calculateAdjustedZScore(15, params);
+    expect(z14).toBeGreaterThan(z13);
+    expect(z15).toBeGreaterThan(z14);
+  });
+
+  it("produces monotonic decreasing Z for decreasing y (negative tail)", () => {
+    const params = { L: 1, M: 10, S: 0.1, SD3neg: 7, SD2neg: 8, SD1neg: 9, SD0: 10, SD1: 11, SD2: 12, SD3: 13 };
+    const z7 = calculateAdjustedZScore(7, params);
+    const z6 = calculateAdjustedZScore(6, params);
+    const z5 = calculateAdjustedZScore(5, params);
+    expect(z6).toBeLessThan(z7);
+    expect(z5).toBeLessThan(z6);
   });
 });

@@ -66,30 +66,64 @@ export function calculatePureLmsZScore(y: number, L: number, M: number, S: numbe
 }
 
 /**
+ * Computes the measurement value at a given SD from L, M, S parameters.
+ *
+ * For L ≠ 0: SDk = M * (1 + L * S * k)^(1/L)
+ * For L = 0: SDk = M * exp(S * k)
+ *
+ * @param M - Median parameter
+ * @param L - Box-Cox power parameter
+ * @param S - Coefficient of variation
+ * @param k - Number of standard deviations (e.g., -3, -2, 0, 2, 3)
+ * @returns The measurement value at SD k
+ */
+export function computeSdValue(M: number, L: number, S: number, k: number): number {
+  if (Math.abs(L) < 1e-7) {
+    return M * Math.exp(S * k);
+  }
+  return M * Math.pow(1 + L * S * k, 1 / L);
+}
+
+/**
  * Calculates the WHO tail-adjusted Z-score for values extending beyond +/- 3 SD.
+ *
+ * The WHO restricts the LMS method to the interval between -3 and +3 SD for weight-based
+ * indicators (WAZ, WHZ). Beyond these limits, the standard deviation is fixed to the distance
+ * between ±2 SD and ±3 SD to avoid assumptions about extreme tails.
+ *
+ * Tail adjustment formula:
+ * - If Z > 3:  Z_adj = 3 + (y - SD3) / (SD3 - SD2)
+ * - If Z < -3: Z_adj = -3 + (y - SD3neg) / (SD2neg - SD3neg)
+ *
+ * Source: WHO Child Growth Standards: Methods and Development (2006)
  *
  * @param y - The measured value.
  * @param params - The LMS and SD parameters from WHO tables.
  * @returns The tail-adjusted Z-score.
- * @throws Error("not implemented")
  */
-export function calculateAdjustedZScore(_y: number, _params: LmsParameters): number {
-  // TODO: Implement WHO tail adjustment formula:
-  // If Z > 3:  Z_adj = 3 + (y - SD3) / (SD3 - SD2)
-  // If Z < -3: Z_adj = -3 + (y - SD3neg) / (SD2neg - SD3neg)
-  throw new Error("not implemented: calculateAdjustedZScore");
+export function calculateAdjustedZScore(y: number, params: LmsParameters): number {
+  const { L, M, S } = params;
+
+  // Compute SD values from L, M, S
+  const SD3neg = computeSdValue(M, L, S, -3);
+  const SD2neg = computeSdValue(M, L, S, -2);
+  const SD3 = computeSdValue(M, L, S, 3);
+  const SD2 = computeSdValue(M, L, S, 2);
+
+  // Compute raw Z-score
+  const rawZ = calculatePureLmsZScore(y, L, M, S);
+
+  // Apply tail adjustment
+  if (rawZ > 3) {
+    return 3 + (y - SD3) / (SD3 - SD2);
+  }
+
+  if (rawZ < -3) {
+    return -3 + (y - SD3neg) / (SD2neg - SD3neg);
+  }
+
+  // Within ±3 SD, return raw Z
+  return rawZ;
 }
 
-/**
- * Looks up LMS parameters for an indicator, sex, and key (age in days or length/height in cm).
- *
- * @throws Error("not implemented")
- */
-export function lookupLms(
-  _indicator: "wfa" | "hcfa" | "lhfa" | "wfl" | "wfh",
-  _sex: "boys" | "girls",
-  _key: number
-): LmsParameters {
-  // TODO: Implement table lookup with interpolation or nearest-row logic
-  throw new Error("not implemented: lookupLms");
-}
+

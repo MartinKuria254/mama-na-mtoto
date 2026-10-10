@@ -1,45 +1,110 @@
 /**
- * Mid-Upper Arm Circumference (MUAC) Assessment.
+ * MUAC (Mid-Upper Arm Circumference) classification.
  *
- * Implements fixed clinical cutoff classification for children aged 6 to 59 months
- * according to WHO and Kenya MOH 216 Nutrition guidelines.
- *
- * CRITICAL RULE:
- * MUAC is ALWAYS evaluated using fixed clinical millimeter/centimeter cutoffs, NOT Z-scores.
- * Arm-circumference-for-age Z-score tables must NOT be used for acute malnutrition triage.
- *
- * Fixed Clinical Thresholds (children 6 to 59 months):
- * - Red (SAM): < 11.5 cm (< 115 mm) -> Severe Acute Malnutrition
- * - Yellow (MAM): 11.5 cm to < 12.5 cm (115 mm to < 125 mm) -> Moderate Acute Malnutrition
- * - Green (Normal): >= 12.5 cm (>= 125 mm) -> Adequate nutritional status
+ * MUAC is classified by fixed cutoffs, NOT as a Z-score.
+ * Do not use arm circumference-for-age WHO tables.
  */
 
-export type MuacCategory = "red_sam" | "yellow_mam" | "green_normal" | "under_age_limit";
-
-export interface MuacAssessmentResult {
-  muacCm: number;
-  category: MuacCategory;
-  label: "Severe Acute Malnutrition (SAM)" | "Moderate Acute Malnutrition (MAM)" | "Normal" | "Not Applicable";
-  actionRequired: string;
-}
-
-export const MUAC_THRESHOLDS = {
-  SAM_UPPER_EXCLUSIVE: 11.5, // < 11.5 cm
-  MAM_UPPER_EXCLUSIVE: 12.5, // >= 11.5 and < 12.5 cm
-  MIN_ELIGIBLE_AGE_DAYS: 180, // Standard MUAC tape applies to 6-59 months
-  MAX_ELIGIBLE_AGE_DAYS: 1826,
-} as const;
+import type { Flag } from "./types";
+import { MUAC_THRESHOLDS_MM } from "./config";
 
 /**
- * Classifies Mid-Upper Arm Circumference (MUAC) in centimeters for a child.
- *
- * @param muacCm - MUAC reading in centimeters.
- * @param ageInDays - Child's age in days at measurement time.
- * @returns MuacAssessmentResult with category and triage guidance.
- * @throws Error("not implemented")
+ * MUAC classification result.
  */
-export function classifyMuac(_muacCm: number, _ageInDays: number): MuacAssessmentResult {
-  // TODO: Implement fixed clinical cutoff classification.
-  // Must be verified by a Kenyan clinical nutritionist before release.
-  throw new Error("not implemented: classifyMuac");
+export interface MuacResult {
+  /** MUAC value in mm */
+  muac_mm: number;
+  /** Child's age in days at measurement */
+  age_days: number;
+  /** Classification: severe, moderate, normal, or not_applicable */
+  category: "severe" | "moderate" | "normal" | "not_applicable";
+  /** Any flags (e.g., outside 6-59 month age range) */
+  flags: Flag[];
+}
+
+/**
+ * Classifies MUAC based on Kenya MOH 216 / WHO guidelines.
+ *
+ * UNREVIEWED ENGINEERING DEFAULT: Thresholds need verification against current
+ * Kenya MOH 216 guidelines and WHO standards.
+ *
+ * Thresholds (in mm):
+ * - < 115 mm: Severe Acute Malnutrition (SAM)
+ * - 115-124 mm: Moderate Acute Malnutrition (MAM)
+ * - >= 125 mm: Normal
+ *
+ * Age eligibility: 6 to 59 months only.
+ *
+ * @param muacMm - MUAC measurement in millimetres
+ * @param ageDays - Child's age in days
+ * @returns MUAC classification result
+ */
+export function classifyMuac(muacMm: number, ageDays: number): MuacResult {
+  const flags: Flag[] = [];
+  const { MIN_AGE_DAYS, MAX_AGE_DAYS, SEVERE_UPPER, MODERATE_UPPER } = MUAC_THRESHOLDS_MM;
+
+  // Check age eligibility
+  if (ageDays < MIN_AGE_DAYS || ageDays > MAX_AGE_DAYS) {
+    flags.push("not_applicable_age");
+    return {
+      muac_mm: muacMm,
+      age_days: ageDays,
+      category: "not_applicable",
+      flags,
+    };
+  }
+
+  // Classify based on thresholds
+  let category: "severe" | "moderate" | "normal";
+
+  if (muacMm < SEVERE_UPPER) {
+    category = "severe";
+  } else if (muacMm < MODERATE_UPPER) {
+    category = "moderate";
+  } else {
+    category = "normal";
+  }
+
+  return {
+    muac_mm: muacMm,
+    age_days: ageDays,
+    category,
+    flags,
+  };
+}
+
+/**
+ * Gets a clinical note for MUAC classification.
+ *
+ * UNREVIEWED ENGINEERING DEFAULT: These notes need clinician review.
+ */
+export function getMuacClinicalNote(category: "severe" | "moderate" | "normal" | "not_applicable"): string {
+  switch (category) {
+    case "severe":
+      return "Severe Acute Malnutrition (SAM). Immediate referral to health facility for treatment.";
+    case "moderate":
+      return "Moderate Acute Malnutrition (MAM). Provide nutritional counseling and supplementary feeding.";
+    case "normal":
+      return "MUAC is within normal range.";
+    case "not_applicable":
+      return "MUAC is only applicable for children aged 6-59 months.";
+  }
+}
+
+/**
+ * Gets a recommended action for MUAC classification.
+ *
+ * UNREVIEWED ENGINEERING DEFAULT: These actions need clinician review.
+ */
+export function getMuacRecommendedAction(category: "severe" | "moderate" | "normal" | "not_applicable"): string {
+  switch (category) {
+    case "severe":
+      return "Urgent referral to inpatient therapeutic feeding program.";
+    case "moderate":
+      return "Enroll in outpatient therapeutic feeding program and provide nutrition counseling.";
+    case "normal":
+      return "Continue routine growth monitoring.";
+    case "not_applicable":
+      return "MUAC assessment not applicable for this age group.";
+  }
 }

@@ -48,3 +48,4 @@ Use inexact local notifications. Do not add exact-alarm permissions.
 - `docs/ARCHITECTURE.md` — system shape
 - `docs/DECISIONS.md` — choices and review flags
 - `docs/SETUP.md` — Android Studio / JDK / APK
+- `docs/GROWTH_ENGINE.md` — WHO growth engine and dev test page specifications
