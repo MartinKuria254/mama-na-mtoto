@@ -7,43 +7,29 @@
  * date of birth, current date, and the immutable administered records stored in `immunizations`.
  */
 
-import type { VaccineDoseDefinition } from "./schedule";
+import type { Child } from "../db/schema";
+import type { Immunization } from "../db/schema";
+import { buildSchedule, type ScheduleResult } from "./engine";
 
-export type VaccineStatus =
-  | "GIVEN" // Recorded administration exists in DB
-  | "DUE" // Current date is within optimal window
-  | "UPCOMING" // Target date is in the future
-  | "OVERDUE" // Past maximum recommended milestone window without record
-  | "NOT_ELIGIBLE"; // Minimum age or interval constraint not satisfied
-
-export interface AdministeredVaccineRecord {
-  vaccine_code: string;
-  dose_number: number;
-  date_administered: string; // ISO date YYYY-MM-DD
-}
-
-export interface ComputedVaccineStatus {
-  vaccine: VaccineDoseDefinition;
-  status: VaccineStatus;
-  scheduledDate: string; // ISO date YYYY-MM-DD computed from DOB + target age
-  dateAdministered?: string;
-  daysOverdue?: number;
-}
+// Re-export types from engine for backward compatibility
+export type DoseStatus = import("./engine").DoseStatus;
+export type ScheduleResult = import("./engine").ScheduleResult;
 
 /**
- * Dynamically computes the immunization status for a child.
+ * Dynamically computes the immunization schedule for a child.
  *
- * @param dateOfBirth - Child's date of birth (ISO date string YYYY-MM-DD).
- * @param administeredRecords - List of administered vaccine doses from the database.
- * @param referenceDate - Current evaluation date (defaults to today).
- * @returns Array of ComputedVaccineStatus for all vaccines in the KEPI schedule.
- * @throws Error("not implemented")
+ * This is the main entry point for the vaccine engine. It computes the complete
+ * schedule including dose statuses, recommended dates, and blocking conditions.
+ *
+ * @param child - Child record
+ * @param administeredRecords - List of administered immunizations from the database
+ * @param today - Current evaluation date (ISO date string YYYY-MM-DD)
+ * @returns Array of ScheduleResult for all doses in the KEPI schedule
  */
 export function computeImmunizationStatuses(
-  _dateOfBirth: string,
-  _administeredRecords: AdministeredVaccineRecord[],
-  _referenceDate: string = new Date().toISOString().split("T")[0]
-): ComputedVaccineStatus[] {
-  // TODO: Compute dynamic statuses by comparing chronological age against KEPI milestones.
-  throw new Error("not implemented: computeImmunizationStatuses");
+  child: Child,
+  administeredRecords: Immunization[],
+  today: string = new Date().toISOString().split("T")[0]
+): ScheduleResult[] {
+  return buildSchedule(child, administeredRecords, { today });
 }
