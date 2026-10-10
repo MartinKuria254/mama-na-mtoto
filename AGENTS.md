@@ -31,7 +31,9 @@ Offline-first Android app that digitizes Kenya's Mother and Child Health Handboo
 - Never invent, approximate, or reconstruct WHO L, M, S, or SD-column values. Every number in `src/data/who/` must come from `data-source/who/`.
 - Do not convert arm circumference-for-age tables. MUAC is classified by **fixed cutoffs**, not Z-scores.
 - Do not store derived vaccine status or scheduled immunization dates. Compute them at read time from administered records plus the KEPI schedule.
-- Clinical thresholds, MUAC cutoffs, growth classifications, and the KEPI schedule **must be reviewed by a clinician before release**. `src/data/kepi_schedule.json` is a placeholder.
+- The vaccine schedule is data (`src/data/kepi_schedule.json`), not code.
+- Do not add doses, maximum ages, or intervals not stated in the source table without clinical confirmation.
+- Clinical thresholds, MUAC cutoffs, growth classifications, and the KEPI schedule **must be reviewed by a clinician before release**. See `docs/KEPI_ENGINE.md` for KEPI-specific review flags.
 
 ## Stack (do not substitute without asking)
 
