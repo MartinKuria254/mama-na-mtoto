@@ -1,35 +1,146 @@
 /**
- * Dynamic Immunization Status Computation.
+ * Derived immunization status helpers.
  *
- * ARCHITECTURAL RULE:
- * Immunization statuses (DUE, UPCOMING, GIVEN, OVERDUE) and scheduled milestone dates
- * are NEVER persisted in SQLite. They are computed dynamically at read time from the child's
- * date of birth, current date, and the immutable administered records stored in `immunizations`.
+ * Statuses and scheduled dates are NEVER persisted. They are computed at read time.
+ * validateAdministeredDate returns warnings only — it never blocks or alters records,
+ * and it does not claim whether a dose is clinically valid.
  */
 
-import type { Child } from "../db/schema";
-import type { Immunization } from "../db/schema";
-import { buildSchedule, type ScheduleResult } from "./engine";
+import { addAge, addDays } from "../utils/date";
+import { DUE_SOON_DAYS } from "./config";
+import {
+  getKepiSchedule,
+  type DoseStatus,
+  type ScheduleResult,
+} from "./schedule";
+import type { AdministeredRecord, VaccineChild } from "./types";
 
-// Re-export types from engine for backward compatibility
-export type DoseStatus = import("./engine").DoseStatus;
-export type ScheduleResult = import("./engine").ScheduleResult;
+export type { DoseStatus, ScheduleResult };
+
+export type EntryWarningCode =
+  | "future_date"
+  | "before_date_of_birth"
+  | "before_minimum_age"
+  | "before_minimum_interval"
+  | "duplicate_dose";
+
+export interface EntryWarning {
+  code: EntryWarningCode;
+  message: string;
+}
 
 /**
- * Dynamically computes the immunization schedule for a child.
- *
- * This is the main entry point for the vaccine engine. It computes the complete
- * schedule including dose statuses, recommended dates, and blocking conditions.
- *
- * @param child - Child record
- * @param administeredRecords - List of administered immunizations from the database
- * @param today - Current evaluation date (ISO date string YYYY-MM-DD)
- * @returns Array of ScheduleResult for all doses in the KEPI schedule
+ * Returns warnings for an administered-date entry. Never blocks.
+ * Pass `today` (YYYY-MM-DD) so the future-date check is timezone-safe.
  */
-export function computeImmunizationStatuses(
-  child: Child,
-  administeredRecords: Immunization[],
-  today: string = new Date().toISOString().split("T")[0]
-): ScheduleResult[] {
-  return buildSchedule(child, administeredRecords, { today });
+export function validateAdministeredDate(
+  child: VaccineChild,
+  doseCode: string,
+  date: string,
+  records: AdministeredRecord[],
+  today: string
+): EntryWarning[] {
+  const warnings: EntryWarning[] = [];
+  const dose = getKepiSchedule().doses.find((d) => d.code === doseCode);
+  if (!dose) return warnings;
+
+  if (date > today) {
+    warnings.push({ code: "future_date", message: "Date is in the future" });
+  }
+
+  if (date < child.date_of_birth) {
+    warnings.push({ code: "before_date_of_birth", message: "Date is before date of birth" });
+  }
+
+  const minAgeDate = addAge(child.date_of_birth, dose.min_age);
+  if (date < minAgeDate) {
+    warnings.push({
+      code: "before_minimum_age",
+      message: `Date is before the minimum age (${minAgeDate}). This may not be counted; ask a health worker.`,
+    });
+  }
+
+  if (dose.min_interval_after) {
+    const prior = records.find((r) => r.vaccine_code === dose.min_interval_after!.dose_code);
+    if (prior) {
+      const intervalDate = addAge(prior.date_administered, {
+        unit: dose.min_interval_after.unit,
+        value: dose.min_interval_after.value,
+      });
+      if (date < intervalDate) {
+        warnings.push({
+          code: "before_minimum_interval",
+          message:
+            "Date is before the minimum interval since the previous dose. This may not be counted; ask a health worker.",
+        });
+      }
+    }
+  }
+
+  if (records.some((r) => r.vaccine_code === doseCode)) {
+    warnings.push({
+      code: "duplicate_dose",
+      message: "A record already exists for this dose",
+    });
+  }
+
+  return warnings;
+}
+
+export interface DashboardGroups {
+  overdue: ScheduleResult[];
+  due_now: ScheduleResult[];
+  due_soon: ScheduleResult[];
+  later: ScheduleResult[];
+  done: ScheduleResult[];
+  not_applicable_or_conditional: ScheduleResult[];
+}
+
+export function getDashboard(
+  schedule: ScheduleResult[],
+  today: string,
+  dueSoonDays: number = DUE_SOON_DAYS
+): DashboardGroups {
+  const groups: DashboardGroups = {
+    overdue: [],
+    due_now: [],
+    due_soon: [],
+    later: [],
+    done: [],
+    not_applicable_or_conditional: [],
+  };
+
+  const soonLimit = addDays(today, dueSoonDays);
+
+  for (const row of schedule) {
+    if (row.status === "administered") {
+      groups.done.push(row);
+      continue;
+    }
+    if (
+      row.status === "not_applicable" ||
+      row.status === "conditional" ||
+      row.status === "window_closed"
+    ) {
+      groups.not_applicable_or_conditional.push(row);
+      continue;
+    }
+    if (row.status === "overdue") {
+      groups.overdue.push(row);
+      continue;
+    }
+    if (row.status === "due") {
+      groups.due_now.push(row);
+      continue;
+    }
+    if (row.status === "upcoming") {
+      if (row.recommended_date <= soonLimit) {
+        groups.due_soon.push(row);
+      } else {
+        groups.later.push(row);
+      }
+    }
+  }
+
+  return groups;
 }

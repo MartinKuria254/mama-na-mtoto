@@ -152,40 +152,32 @@ describe("KEPI Schedule Data File", () => {
     // Contact 11: 10 years
     expect(dosesByCode.HPV_1.recommended_age).toEqual({ unit: "years", value: 10 });
 
-    // Contact 12: 10.5 years (6 months after HPV_1)
-    expect(dosesByCode.HPV_2.recommended_age).toEqual({ unit: "years", value: 10.5 });
+    // Contact 12: 10.5 years (6 months after HPV_1) - stored as 126 months for calendar arithmetic
+    expect(dosesByCode.HPV_2.recommended_age).toEqual({ unit: "months", value: 126 });
   });
 
   it("validates min_interval_after for doses with dependencies", () => {
     const dosesByCode = Object.fromEntries(kepiSchedule.doses.map((d) => [d.code, d]));
 
-    // OPV_2 should be 4 weeks after OPV_1
+    // OPV_2 should be 28 days after OPV_1 (4 weeks, stored as days per transcription notes)
     expect(dosesByCode.OPV_2.min_interval_after).toEqual({
       dose_code: "OPV_1",
-      unit: "weeks",
-      value: 4,
+      unit: "days",
+      value: 28,
     });
 
-    // PENTA_2 should be 4 weeks after PENTA_1
+    // PENTA_2 should be 28 days after PENTA_1
     expect(dosesByCode.PENTA_2.min_interval_after).toEqual({
       dose_code: "PENTA_1",
-      unit: "weeks",
-      value: 4,
+      unit: "days",
+      value: 28,
     });
 
-    // MAL_2 should be 1 month after MAL_1
-    expect(dosesByCode.MAL_2.min_interval_after).toEqual({
-      dose_code: "MAL_1",
-      unit: "months",
-      value: 1,
-    });
+    // MAL_2 has no min_interval_after (not specified in source table)
+    expect(dosesByCode.MAL_2.min_interval_after).toBeNull();
 
-    // MR_2 should be 9 months after MR_1
-    expect(dosesByCode.MR_2.min_interval_after).toEqual({
-      dose_code: "MR_1",
-      unit: "months",
-      value: 9,
-    });
+    // MR_2 has no min_interval_after (not specified in source table)
+    expect(dosesByCode.MR_2.min_interval_after).toBeNull();
 
     // HPV_2 should be 6 months after HPV_1
     expect(dosesByCode.HPV_2.min_interval_after).toEqual({

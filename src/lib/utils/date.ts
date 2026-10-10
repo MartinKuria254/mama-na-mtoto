@@ -196,3 +196,26 @@ export function monthsToDays(months: number): number {
 export function yearsToDays(years: number): number {
   return years * 365.25;
 }
+
+export interface DateAgeSpec {
+  unit: "days" | "weeks" | "months" | "years";
+  value: number;
+}
+
+/** Adds a table age specification using calendar (not 30-day) months/years. */
+export function addAge(dateStr: string, age: DateAgeSpec): string {
+  switch (age.unit) {
+    case "days":
+      return addDays(dateStr, age.value);
+    case "weeks":
+      return addWeeks(dateStr, age.value);
+    case "months":
+      return addMonths(dateStr, age.value);
+    case "years":
+      return addYears(dateStr, age.value);
+  }
+}
+
+export function maxDate(a: string, b: string): string {
+  return a >= b ? a : b;
+}

@@ -1,63 +1,56 @@
 /**
- * KEPI Immunization Engine Configuration.
+ * KEPI engine configuration.
  *
- * CLINICAL GOVERNANCE NOTICE:
- * All configuration values marked as "UNREVIEWED ENGINEERING DEFAULT" must be
- * reviewed and signed off by a licensed Kenyan clinician/pediatrician before
- * clinical production deployment.
+ * Values marked UNREVIEWED ENGINEERING DEFAULT: needs clinician review
+ * are listed in docs/KEPI_ENGINE.md under "Assumptions needing review".
  */
 
-/**
- * WHO month definition: 365.25 / 12 = 30.4375 days.
- * Reused from growth engine for consistency.
- */
-export const WHO_DAYS_PER_MONTH = 30.4375;
+/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. */
+export const OVERDUE_AFTER_DAYS = 14;
 
-/**
- * WHO year definition: 365.25 days.
- */
-export const WHO_DAYS_PER_YEAR = 365.25;
-
-/**
- * Days in a week.
- */
-export const DAYS_PER_WEEK = 7;
-
-/**
- * Days in a month for calendar arithmetic (varies 28-31).
- * Use calendar arithmetic, not fixed 30-day months.
- */
-export const DAYS_IN_MONTH_MIN = 28;
-export const DAYS_IN_MONTH_MAX = 31;
+/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. Dashboard "due soon" horizon. */
+export const DUE_SOON_DAYS = 30;
 
 /**
  * UNREVIEWED ENGINEERING DEFAULT: needs clinician review.
- *
- * Grace period in days after the recommended age before a dose is considered overdue.
- * This allows for reasonable clinic scheduling delays without triggering overdue status.
+ * When true, later doses still get reminders if an earlier dose was never logged
+ * (a caregiver may have forgotten to record it). blocked_by remains informational.
  */
-export const OVERDUE_GRACE_DAYS = 14;
+export const REMIND_WHEN_PREVIOUS_UNRECORDED = true;
+
+/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. Lead reminder before recommended_date. */
+export const REMINDER_LEAD_DAYS = 3;
+
+/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. */
+export const ROLLING_WINDOW_DAYS = 45;
+
+/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. */
+export const NUDGE_INTERVAL_DAYS = 7;
+
+/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. */
+export const MAX_NUDGES = 2;
+
+/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. Cap on pending notifications. */
+export const MAX_PENDING = 60;
+
+/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. Local clock time for reminders. */
+export const REMINDER_HOUR_LOCAL = 8;
+export const REMINDER_MINUTE_LOCAL = 0;
 
 /**
- * UNREVIEWED ENGINEERING DEFAULT: needs clinician review.
- *
- * Reminder lead time in days before the recommended date.
- * Determines when to schedule the notification for an upcoming dose.
+ * Contact 3 and 4 interval, derived from table text "4 weeks after...".
+ * Stored on those doses as 28 days. UNREVIEWED ENGINEERING DEFAULT: needs clinician review.
  */
-export const REMINDER_LEAD_DAYS = 7;
+export const CONTACT_3_4_INTERVAL_DAYS = 28;
+
+export const NOTIFICATION_CHANNEL_ID = "mama-na-mtoto-vaccines";
+export const NOTIFICATION_CHANNEL_NAME = "Vaccine reminders";
 
 /**
- * UNREVIEWED ENGINEERING DEFAULT: needs clinician review.
- *
- * Maximum age in days for OPV_0 birth dose.
- * Per the table: "within the first two weeks of life".
+ * Android NotificationCompat visibility: 0 = VISIBILITY_PRIVATE
+ * (notification on lock screen, content hidden). See Capacitor Channel.visibility.
  */
-export const OPV_0_MAX_AGE_DAYS = 14;
+export const NOTIFICATION_CHANNEL_VISIBILITY_PRIVATE = 0 as const;
 
-/**
- * UNREVIEWED ENGINEERING DEFAULT: needs clinician review.
- *
- * Maximum age in years for HPV_1 catch-up.
- * Per the table: "extend to 14 years for catch-up".
- */
-export const HPV_1_MAX_AGE_YEARS = 14;
+export const ICS_PRODID = "-//Mama na Mtoto//KEPI//EN";
+export const ICS_UID_DOMAIN = "mamanamtoto.ke";

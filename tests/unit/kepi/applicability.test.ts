@@ -60,28 +60,47 @@ describe("Vaccine Applicability", () => {
     yellow_fever_area: "no",
   };
 
+  // Helper to create minimal valid dose for testing
+  function createTestDose(overrides: Partial<VaccineDoseDefinition>): VaccineDoseDefinition {
+    return {
+      code: "TEST",
+      vaccine_group: "Test",
+      name: "Test Vaccine",
+      name_sw: null,
+      dose_number: 1,
+      contact_number: 1,
+      recommended_age: { unit: "months", value: 6 },
+      min_age: { unit: "months", value: 6 },
+      max_age: null,
+      min_interval_after: null,
+      sex_applicability: "both",
+      condition: null,
+      dosage: "0.5 ml",
+      route: "IM",
+      catch_up_allowed: true,
+      source_note: "Test",
+      ...overrides,
+    };
+  }
+
   describe("sex applicability", () => {
     it("allows both sexes for sex_applicability='both'", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "BCG",
         name: "BCG",
-        dose_number: 1,
         sex_applicability: "both",
-        condition: null,
-      };
+      });
 
       expect(checkApplicability(maleChild, dose).status).toBe("applicable");
       expect(checkApplicability(femaleChild, dose).status).toBe("applicable");
     });
 
     it("blocks males for female-only vaccines (HPV)", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "HPV_1",
         name: "HPV vaccine 1",
-        dose_number: 1,
         sex_applicability: "female",
-        condition: null,
-      };
+      });
 
       const result = checkApplicability(maleChild, dose);
       expect(result.status).toBe("not_applicable");
@@ -89,13 +108,11 @@ describe("Vaccine Applicability", () => {
     });
 
     it("allows females for female-only vaccines (HPV)", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "HPV_1",
         name: "HPV vaccine 1",
-        dose_number: 1,
         sex_applicability: "female",
-        condition: null,
-      };
+      });
 
       expect(checkApplicability(femaleChild, dose).status).toBe("applicable");
     });
@@ -103,25 +120,21 @@ describe("Vaccine Applicability", () => {
 
   describe("malaria area condition", () => {
     it("allows malaria vaccine in malaria area", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "MAL_1",
         name: "Malaria vaccine 1",
-        dose_number: 1,
-        sex_applicability: "both",
         condition: "malaria_area",
-      };
+      });
 
       expect(checkApplicability(malariaAreaChild, dose).status).toBe("applicable");
     });
 
     it("blocks malaria vaccine in non-malaria area", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "MAL_1",
         name: "Malaria vaccine 1",
-        dose_number: 1,
-        sex_applicability: "both",
         condition: "malaria_area",
-      };
+      });
 
       const result = checkApplicability(nonMalariaAreaChild, dose);
       expect(result.status).toBe("not_applicable");
@@ -129,13 +142,11 @@ describe("Vaccine Applicability", () => {
     });
 
     it("makes malaria vaccine conditional when area unknown", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "MAL_1",
         name: "Malaria vaccine 1",
-        dose_number: 1,
-        sex_applicability: "both",
         condition: "malaria_area",
-      };
+      });
 
       const result = checkApplicability(maleChild, dose);
       expect(result.status).toBe("conditional");
@@ -145,25 +156,21 @@ describe("Vaccine Applicability", () => {
 
   describe("yellow fever area condition", () => {
     it("allows yellow fever vaccine in yellow fever area", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "YF_1",
         name: "Yellow fever",
-        dose_number: 1,
-        sex_applicability: "both",
         condition: "yellow_fever_area",
-      };
+      });
 
       expect(checkApplicability(yellowFeverAreaChild, dose).status).toBe("applicable");
     });
 
     it("blocks yellow fever vaccine in non-yellow fever area", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "YF_1",
         name: "Yellow fever",
-        dose_number: 1,
-        sex_applicability: "both",
         condition: "yellow_fever_area",
-      };
+      });
 
       const result = checkApplicability(nonYellowFeverAreaChild, dose);
       expect(result.status).toBe("not_applicable");
@@ -171,13 +178,11 @@ describe("Vaccine Applicability", () => {
     });
 
     it("makes yellow fever vaccine conditional when area unknown", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "YF_1",
         name: "Yellow fever",
-        dose_number: 1,
-        sex_applicability: "both",
         condition: "yellow_fever_area",
-      };
+      });
 
       const result = checkApplicability(maleChild, dose);
       expect(result.status).toBe("conditional");
@@ -187,13 +192,12 @@ describe("Vaccine Applicability", () => {
 
   describe("outbreak_or_hiv condition", () => {
     it("always makes MR_6M_CONDITIONAL conditional", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "MR_6M_CONDITIONAL",
         name: "Measles-Rubella (conditional)",
         dose_number: 0,
-        sex_applicability: "both",
         condition: "outbreak_or_hiv",
-      };
+      });
 
       const result = checkApplicability(maleChild, dose);
       expect(result.status).toBe("conditional");
@@ -203,13 +207,11 @@ describe("Vaccine Applicability", () => {
 
   describe("no condition", () => {
     it("allows vaccines with no condition", () => {
-      const dose: VaccineDoseDefinition = {
+      const dose = createTestDose({
         code: "BCG",
         name: "BCG",
-        dose_number: 1,
-        sex_applicability: "both",
         condition: null,
-      };
+      });
 
       expect(checkApplicability(maleChild, dose).status).toBe("applicable");
     });
@@ -217,18 +219,27 @@ describe("Vaccine Applicability", () => {
 
   describe("reminder scheduling", () => {
     it("schedules reminders for applicable doses", () => {
-      const applicable = { status: "applicable" as const };
-      expect(shouldScheduleReminders(applicable)).toBe(true);
+      const dose = createTestDose({ condition: null });
+      const applicability = checkApplicability(maleChild, dose);
+
+      expect(shouldScheduleReminders(applicability)).toBe(true);
     });
 
     it("does not schedule reminders for conditional doses", () => {
-      const conditional = { status: "conditional" as const, reason: "unknown" };
-      expect(shouldScheduleReminders(conditional)).toBe(false);
+      const dose = createTestDose({ condition: "malaria_area" });
+      const applicability = checkApplicability(maleChild, dose);
+
+      expect(shouldScheduleReminders(applicability)).toBe(false);
     });
 
     it("does not schedule reminders for not_applicable doses", () => {
-      const notApplicable = { status: "not_applicable" as const, reason: "sex mismatch" };
-      expect(shouldScheduleReminders(notApplicable)).toBe(false);
+      const dose = createTestDose({
+        code: "HPV_1",
+        sex_applicability: "female",
+      });
+      const applicability = checkApplicability(maleChild, dose);
+
+      expect(shouldScheduleReminders(applicability)).toBe(false);
     });
   });
 });

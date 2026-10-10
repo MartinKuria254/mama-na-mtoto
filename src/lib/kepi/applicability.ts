@@ -5,8 +5,12 @@
  * sex, geographic area (malaria/yellow fever risk), and clinical conditions.
  */
 
-import type { Child } from "../db/schema";
-import type { VaccineDoseDefinition } from "./schedule";
+import type { VaccineChild } from "./types";
+
+export interface DoseApplicabilityFields {
+  sex_applicability: "male" | "female" | "both";
+  condition: null | "malaria_area" | "yellow_fever_area" | "outbreak_or_hiv";
+}
 
 export type ApplicabilityStatus = "applicable" | "not_applicable" | "conditional";
 
@@ -29,8 +33,8 @@ export interface ApplicabilityResult {
  * @returns Applicability result
  */
 export function checkApplicability(
-  child: Child,
-  dose: VaccineDoseDefinition
+  child: VaccineChild,
+  dose: DoseApplicabilityFields
 ): ApplicabilityResult {
   // Check sex applicability
   if (dose.sex_applicability === "female" && child.sex !== "female") {
