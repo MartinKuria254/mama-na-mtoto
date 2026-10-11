@@ -93,6 +93,10 @@ export class SqliteRemindersRepository implements RemindersRepository {
     }
   }
 
+  async clear(): Promise<void> {
+    await this.driver.run("DELETE FROM reminders");
+  }
+
   private rowToReminder(row: any[], columns: string[]): Reminder {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
 

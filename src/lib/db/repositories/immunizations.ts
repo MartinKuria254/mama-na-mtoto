@@ -5,12 +5,14 @@
  */
 
 import type { Immunization } from "../schema";
+import { ConstraintError } from "../driver";
 
 export interface ImmunizationsRepository {
   findByChildId(childId: string): Promise<Immunization[]>;
   create(record: Omit<Immunization, "created_at">): Promise<Immunization>;
   delete(id: string): Promise<boolean>;
   deleteRecord(childId: string, vaccineCode: string, doseNumber: number): Promise<boolean>;
+  clear(): Promise<void>;
 }
 
 export class InMemoryImmunizationsRepository implements ImmunizationsRepository {
@@ -23,6 +25,14 @@ export class InMemoryImmunizationsRepository implements ImmunizationsRepository 
   }
 
   async create(data: Omit<Immunization, "created_at">): Promise<Immunization> {
+    // Check for duplicate dose (UNIQUE constraint emulation)
+    const duplicate = Array.from(this.items.values()).find(
+      (i) => i.child_id === data.child_id && i.vaccine_code === data.vaccine_code && i.dose_number === data.dose_number
+    );
+    if (duplicate) {
+      throw new ConstraintError("UNIQUE constraint failed: duplicate dose");
+    }
+
     const item: Immunization = {
       ...data,
       created_at: new Date().toISOString(),
@@ -44,7 +54,12 @@ export class InMemoryImmunizationsRepository implements ImmunizationsRepository 
     return false;
   }
 
-  clear(): void {
+  async clear(): Promise<void> {
+    this.items.clear();
+  }
+
+  // Helper for test cleanup (internal sync version)
+  _clearSync(): void {
     this.items.clear();
   }
 

@@ -60,6 +60,10 @@ export class SqliteImmunizationsRepository implements ImmunizationsRepository {
     return result.changes > 0;
   }
 
+  async clear(): Promise<void> {
+    await this.driver.run("DELETE FROM immunizations");
+  }
+
   private rowToImmunization(row: any[], columns: string[]): Immunization {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
 

@@ -145,7 +145,8 @@ CREATE TABLE IF NOT EXISTS immunizations (
   facility_name TEXT,
   notes TEXT,
   created_at TEXT NOT NULL,
-  FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE
+  FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE,
+  UNIQUE(child_id, vaccine_code, dose_number)
 );
 
 CREATE INDEX IF NOT EXISTS idx_immunizations_child ON immunizations(child_id, vaccine_code, dose_number);

@@ -15,6 +15,18 @@ import { SettingsRepository, InMemorySettingsRepository } from "./settings";
 import { SqliteDatabase } from "./sqlite-database";
 import type { SqlDriver } from "../driver";
 
+// Re-export SQLite implementations for direct use if needed
+export { SqliteChildrenRepository } from "./children-sqlite";
+export { SqliteVisitsRepository } from "./visits-sqlite";
+export { SqliteIndicatorResultsRepository } from "./indicator-results-sqlite";
+export { SqliteImmunizationsRepository } from "./immunizations-sqlite";
+export { SqliteRemindersRepository } from "./reminders-sqlite";
+export { SqliteSettingsRepository } from "./settings-sqlite";
+
+// Re-export provider functions
+export { createDatabase, DatabaseProvider, getDatabaseProvider, resetDatabaseProvider } from "../provider";
+export type { DatabaseProviderState, DatabaseProviderType } from "../provider";
+
 export interface Database {
   children: ChildrenRepository;
   visits: VisitsRepository;
@@ -39,8 +51,8 @@ export class InMemoryDatabase implements Database {
     this.children.clear();
     this.visits.clear();
     this.indicatorResults.clear();
-    this.immunizations.clear();
-    this.reminders.clear();
+    this.immunizations._clearSync();
+    this.reminders._clearSync();
     this.settings.clear();
   }
 
@@ -48,8 +60,8 @@ export class InMemoryDatabase implements Database {
     this.children.clear();
     this.visits.clear();
     this.indicatorResults.clear();
-    this.immunizations.clear();
-    this.reminders.clear();
+    this.immunizations._clearSync();
+    this.reminders._clearSync();
     this.settings.clear();
   }
 

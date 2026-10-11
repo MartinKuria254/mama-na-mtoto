@@ -72,6 +72,40 @@ export class SqliteVisitsRepository implements VisitsRepository {
     return result.changes > 0;
   }
 
+  async update(id: string, updates: Partial<Omit<Visit, "id" | "created_at" | "child_id">>): Promise<Visit | null> {
+    const existing = await this.findById(id);
+    if (!existing) {
+      return null;
+    }
+
+    const updated: Visit = {
+      ...existing,
+      ...updates,
+    };
+
+    await this.driver.run(
+      `UPDATE visits
+       SET visit_date = ?, age_in_days = ?, weight_kg = ?, length_height_cm = ?,
+           length_measured_lying = ?, head_circumference_cm = ?, muac_cm = ?,
+           bilateral_oedema = ?, clinical_notes = ?
+       WHERE id = ?`,
+      [
+        updated.visit_date,
+        updated.age_in_days,
+        updated.weight_kg ?? null,
+        updated.length_height_cm ?? null,
+        updated.length_measured_lying ? 1 : 0,
+        updated.head_circumference_cm ?? null,
+        updated.muac_cm ?? null,
+        updated.bilateral_oedema ? 1 : 0,
+        updated.clinical_notes ?? null,
+        id,
+      ]
+    );
+
+    return updated;
+  }
+
   private rowToVisit(row: any[], columns: string[]): Visit {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
 

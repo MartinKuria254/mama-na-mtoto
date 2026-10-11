@@ -9,6 +9,7 @@ export interface VisitsRepository {
   findByChildId(childId: string): Promise<Visit[]>;
   findAll(): Promise<Visit[]>;
   create(visit: Omit<Visit, "created_at">): Promise<Visit>;
+  update(id: string, updates: Partial<Omit<Visit, "id" | "created_at" | "child_id">>): Promise<Visit | null>;
   delete(id: string): Promise<boolean>;
 }
 
@@ -42,6 +43,17 @@ export class InMemoryVisitsRepository implements VisitsRepository {
 
   async delete(id: string): Promise<boolean> {
     return this.items.delete(id);
+  }
+
+  async update(id: string, updates: Partial<Omit<Visit, "id" | "created_at" | "child_id">>): Promise<Visit | null> {
+    const existing = this.items.get(id);
+    if (!existing) return null;
+    const updated: Visit = {
+      ...existing,
+      ...updates,
+    };
+    this.items.set(id, updated);
+    return updated;
   }
 
   clear(): void {

@@ -48,6 +48,38 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 CREATE INDEX IF NOT EXISTS idx_schema_migrations_version ON schema_migrations(version);
     `.trim(),
   },
+  {
+    id: 4,
+    name: "004_add_immunizations_unique_constraint",
+    sql: `
+-- Add UNIQUE constraint to immunizations table to prevent duplicate doses
+-- SQLite doesn't support adding UNIQUE constraints to existing tables directly
+-- We need to recreate the table with the constraint, preserving existing data
+CREATE TABLE IF NOT EXISTS immunizations_new (
+  id TEXT PRIMARY KEY NOT NULL,
+  child_id TEXT NOT NULL,
+  vaccine_code TEXT NOT NULL,
+  dose_number INTEGER NOT NULL,
+  date_administered TEXT NOT NULL,
+  batch_number TEXT,
+  facility_name TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE,
+  UNIQUE(child_id, vaccine_code, dose_number)
+);
+
+-- Copy existing data
+INSERT INTO immunizations_new SELECT * FROM immunizations;
+
+-- Drop old table and rename new one
+DROP TABLE immunizations;
+ALTER TABLE immunizations_new RENAME TO immunizations;
+
+-- Recreate index
+CREATE INDEX IF NOT EXISTS idx_immunizations_child ON immunizations(child_id, vaccine_code, dose_number);
+    `.trim(),
+  },
 ];
 
 /**
@@ -108,6 +140,24 @@ export async function runMigrations(driver: SqlDriver, knownVersion: number): Pr
       if (columnNames.includes("malaria_vaccine_area") && columnNames.includes("yellow_fever_area")) {
         // Columns already exist, skip this migration but record it as applied
         shouldSkip = true;
+      }
+    }
+
+    // For migration 004, check if UNIQUE constraint already exists
+    if (migration.id === 4) {
+      try {
+        // Try to find the auto-generated UNIQUE constraint index
+        const indexes = await driver.query("PRAGMA index_list(immunizations)");
+        const hasUniqueIndex = indexes.values.some((row: any[]) => {
+          const indexName = row[1];
+          return indexName === "sqlite_autoindex_immunizations_1" || indexName.includes("unique");
+        });
+        if (hasUniqueIndex) {
+          // UNIQUE constraint already exists, skip this migration but record it as applied
+          shouldSkip = true;
+        }
+      } catch (error) {
+        // Table might not exist yet, continue with migration
       }
     }
 
