@@ -12,6 +12,8 @@ import { IndicatorResultsRepository, InMemoryIndicatorResultsRepository } from "
 import { ImmunizationsRepository, InMemoryImmunizationsRepository } from "./immunizations";
 import { RemindersRepository, InMemoryRemindersRepository } from "./reminders";
 import { SettingsRepository, InMemorySettingsRepository } from "./settings";
+import { SqliteDatabase } from "./sqlite-database";
+import type { SqlDriver } from "../driver";
 
 export interface Database {
   children: ChildrenRepository;
@@ -21,6 +23,8 @@ export interface Database {
   reminders: RemindersRepository;
   settings: SettingsRepository;
   close(): Promise<void>;
+  wipeAll(): Promise<void>;
+  getSnapshot(): Promise<any>;
 }
 
 export class InMemoryDatabase implements Database {
@@ -39,6 +43,26 @@ export class InMemoryDatabase implements Database {
     this.reminders.clear();
     this.settings.clear();
   }
+
+  async wipeAll(): Promise<void> {
+    this.children.clear();
+    this.visits.clear();
+    this.indicatorResults.clear();
+    this.immunizations.clear();
+    this.reminders.clear();
+    this.settings.clear();
+  }
+
+  async getSnapshot(): Promise<any> {
+    return {
+      children: await this.children.findAll(),
+      visits: this.visits.getAllItems(),
+      indicatorResults: this.indicatorResults.getAllItems(),
+      immunizations: this.immunizations.getAllItems(),
+      reminders: this.reminders.getAllItems(),
+      settings: await this.settings.getAll(),
+    };
+  }
 }
 
 /**
@@ -51,17 +75,15 @@ export function createInMemoryDatabase(): Database {
 /**
  * Creates an encrypted SQLite database on device via Capacitor SQLite plugin.
  *
- * @param dbName - Database file name (default 'mama_na_mtoto.db')
- * @param encryptionKey - Passphrase or key for SQLCipher encryption
- * @throws Error("not implemented")
+ * @param driver - SqlDriver implementation (Node test driver or Capacitor native driver)
+ * @throws Error if driver is not provided
  */
-export async function createSqliteDatabase(
-  _dbName = "mama_na_mtoto.db",
-  _encryptionKey?: string
-): Promise<Database> {
-  // TODO: Initialize SQLiteConnection via @capacitor-community/sqlite,
-  // apply migrations, and wrap queries in SQLite repository implementations.
-  throw new Error("not implemented: createSqliteDatabase");
+export async function createSqliteDatabase(driver: SqlDriver): Promise<Database> {
+  if (!driver) {
+    throw new Error("Driver is required for SQLite database");
+  }
+
+  return new SqliteDatabase(driver);
 }
 
 // Global active database instance for client convenience

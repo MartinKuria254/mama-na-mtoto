@@ -10,6 +10,7 @@ export interface RemindersRepository {
   create(reminder: Omit<Reminder, "created_at">): Promise<Reminder>;
   markAcknowledged(id: string): Promise<boolean>;
   delete(id: string): Promise<boolean>;
+  replaceAll(entries: Omit<Reminder, "created_at">[]): Promise<Reminder[]>;
 }
 
 export class InMemoryRemindersRepository implements RemindersRepository {
@@ -47,7 +48,26 @@ export class InMemoryRemindersRepository implements RemindersRepository {
     return this.items.delete(id);
   }
 
+  async replaceAll(entries: Omit<Reminder, "created_at">[]): Promise<Reminder[]> {
+    // Clear all existing reminders
+    this.items.clear();
+
+    // Insert new reminders
+    const created: Reminder[] = [];
+    for (const entry of entries) {
+      const reminder = await this.create(entry);
+      created.push(reminder);
+    }
+
+    return created;
+  }
+
   clear(): void {
     this.items.clear();
+  }
+
+  // Helper for snapshot
+  getAllItems(): Reminder[] {
+    return Array.from(this.items.values());
   }
 }

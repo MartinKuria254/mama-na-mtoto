@@ -9,6 +9,7 @@ export interface IndicatorResultsRepository {
   findByChildId(childId: string, indicator?: IndicatorResult["indicator"]): Promise<IndicatorResult[]>;
   createMany(results: Omit<IndicatorResult, "calculated_at">[]): Promise<IndicatorResult[]>;
   deleteByVisitId(visitId: string): Promise<boolean>;
+  replaceForVisit(visitId: string, results: Omit<IndicatorResult, "calculated_at">[]): Promise<IndicatorResult[]>;
 }
 
 export class InMemoryIndicatorResultsRepository implements IndicatorResultsRepository {
@@ -54,7 +55,24 @@ export class InMemoryIndicatorResultsRepository implements IndicatorResultsRepos
     return deletedAny;
   }
 
+  async replaceForVisit(visitId: string, results: Omit<IndicatorResult, "calculated_at">[]): Promise<IndicatorResult[]> {
+    // Delete existing results for this visit
+    for (const [id, item] of this.items.entries()) {
+      if (item.visit_id === visitId) {
+        this.items.delete(id);
+      }
+    }
+
+    // Insert new results
+    return this.createMany(results);
+  }
+
   clear(): void {
     this.items.clear();
+  }
+
+  // Helper for snapshot
+  getAllItems(): IndicatorResult[] {
+    return Array.from(this.items.values());
   }
 }

@@ -10,6 +10,7 @@ export interface ImmunizationsRepository {
   findByChildId(childId: string): Promise<Immunization[]>;
   create(record: Omit<Immunization, "created_at">): Promise<Immunization>;
   delete(id: string): Promise<boolean>;
+  deleteRecord(childId: string, vaccineCode: string, doseNumber: number): Promise<boolean>;
 }
 
 export class InMemoryImmunizationsRepository implements ImmunizationsRepository {
@@ -34,7 +35,21 @@ export class InMemoryImmunizationsRepository implements ImmunizationsRepository 
     return this.items.delete(id);
   }
 
+  async deleteRecord(childId: string, vaccineCode: string, doseNumber: number): Promise<boolean> {
+    for (const [id, item] of this.items.entries()) {
+      if (item.child_id === childId && item.vaccine_code === vaccineCode && item.dose_number === doseNumber) {
+        return this.items.delete(id);
+      }
+    }
+    return false;
+  }
+
   clear(): void {
     this.items.clear();
+  }
+
+  // Helper for snapshot
+  getAllItems(): Immunization[] {
+    return Array.from(this.items.values());
   }
 }
