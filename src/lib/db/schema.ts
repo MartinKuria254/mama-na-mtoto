@@ -96,8 +96,6 @@ CREATE TABLE IF NOT EXISTS children (
   birth_weight_kg REAL NOT NULL,
   birth_length_cm REAL,
   birth_head_circumference_cm REAL,
-  malaria_vaccine_area TEXT NOT NULL DEFAULT 'unknown' CHECK(malaria_vaccine_area IN ('yes', 'no', 'unknown')),
-  yellow_fever_area TEXT NOT NULL DEFAULT 'unknown' CHECK(yellow_fever_area IN ('yes', 'no', 'unknown')),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
