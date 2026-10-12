@@ -148,15 +148,15 @@ export async function runMigrations(driver: SqlDriver, knownVersion: number): Pr
       try {
         // Try to find the auto-generated UNIQUE constraint index
         const indexes = await driver.query("PRAGMA index_list(immunizations)");
-        const hasUniqueIndex = indexes.values.some((row: any[]) => {
-          const indexName = row[1];
+        const hasUniqueIndex = indexes.values.some((row: unknown[]) => {
+          const indexName = String(row[1] ?? "");
           return indexName === "sqlite_autoindex_immunizations_1" || indexName.includes("unique");
         });
         if (hasUniqueIndex) {
           // UNIQUE constraint already exists, skip this migration but record it as applied
           shouldSkip = true;
         }
-      } catch (error) {
+      } catch (_error) {
         // Table might not exist yet, continue with migration
       }
     }
@@ -204,7 +204,7 @@ async function getCurrentVersion(driver: SqlDriver): Promise<number> {
       return 0;
     }
     return result.values[0][0] as number;
-  } catch (error) {
+  } catch (_error) {
     // Table might not exist yet (first run)
     return 0;
   }

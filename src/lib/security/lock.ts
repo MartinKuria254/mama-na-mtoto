@@ -54,9 +54,14 @@ export async function authenticateCaregiver(_options: AuthenticateOptions = {}):
  * Encrypts and securely stores the database encryption key or sensitive credential.
  *
  * @param key - The secret key to protect.
- * @throws Error("not implemented")
  */
-export async function secureStoreKey(_key: string): Promise<void> {
-  // TODO: Secure key storage via hardware keystore
-  throw new Error("not implemented: secureStoreKey");
+export async function secureStoreKey(key: string): Promise<void> {
+  const { Capacitor } = await import("@capacitor/core");
+  if (!Capacitor.isNativePlatform()) {
+    return;
+  }
+  const { CapacitorSQLite, SQLiteConnection } = await import("@capacitor-community/sqlite");
+  const sqlite = new SQLiteConnection(CapacitorSQLite);
+  await sqlite.setEncryptionSecret(key);
 }
+

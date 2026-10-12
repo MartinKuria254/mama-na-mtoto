@@ -10,11 +10,16 @@
  * - Use SQLiteDBConnection wrapper from the plugin
  * - Encryption handled via plugin's built-in SQLCipher support
  * - Connection pooling: single connection per database instance
- * - Hot reload safe: idempotent open/close
+ * - Hot reload safe: idempotent open/close via checkConnectionConsistency
+ *
+ * IMPORTANT: This file must only be imported in client-side code paths.
+ * The Next.js static export build will not import this file directly.
  */
 
-import type { SqlDriver, QueryResult, ExecuteResult, DbError, DbOpenError, ConstraintError } from "./driver";
-import { DbError as DbErr, DbOpenError as DbOpenErr, ConstraintError as ConstraintErr } from "./driver";
+import type { SqlDriver, QueryResult, ExecuteResult } from "./driver";
+import { DbError as DbErr, DbOpenError as DbOpenErr, ConstraintError } from "./driver";
+// Import types only — actual values are loaded dynamically at runtime
+import type { SQLiteDBConnection } from "@capacitor-community/sqlite";
 
 /**
  * CapacitorSqliteDriver implements SqlDriver using @capacitor-community/sqlite.
@@ -23,48 +28,55 @@ import { DbError as DbErr, DbOpenError as DbOpenErr, ConstraintError as Constrai
  * Use dynamic imports and platform checks to ensure it's not imported during build.
  */
 export class CapacitorSqliteDriver implements SqlDriver {
-  private connection: any = null;
+  private connection: SQLiteDBConnection | null = null;
   private dbName: string;
   private encrypted: boolean;
-  private isNative: boolean;
 
   constructor(dbName: string = "mama_na_mtoto", encrypted: boolean = true) {
     this.dbName = dbName;
     this.encrypted = encrypted;
-    this.isNative = false; // Will be set on first open
   }
 
   async open(): Promise<void> {
     // Dynamic import to avoid build-time Capacitor plugin loading
     const { Capacitor } = await import("@capacitor/core");
-    const { SQLiteConnection } = await import("@capacitor-community/sqlite");
 
-    this.isNative = Capacitor.isNativePlatform();
-
-    if (!this.isNative) {
-      throw new DbOpenError("CapacitorSqliteDriver can only be used on native platform");
+    if (!Capacitor.isNativePlatform()) {
+      throw new DbOpenErr("CapacitorSqliteDriver can only be used on native platform");
     }
 
-    // Import the CapacitorSQLite plugin
-    const { CapacitorSQLite } = await import("@capacitor-community/sqlite");
+    const { CapacitorSQLite, SQLiteConnection } = await import("@capacitor-community/sqlite");
 
     const sqlite = new SQLiteConnection(CapacitorSQLite);
 
-    // Create or open connection
-    const conn = await sqlite.createConnection(
-      {
-        database: this.dbName,
-        version: 1, // Schema version managed by migrations
-        encryption: this.encrypted,
-        mode: "encryption", // Use the plugin's built-in encryption
-      },
-      false // readonly
-    );
+    // Check if a connection already exists (hot reload / React StrictMode safety)
+    const consistencyResult = await sqlite.checkConnectionsConsistency();
+    const connectionExists = await sqlite.isConnection(this.dbName, false);
 
-    // Open the connection
+    let conn: SQLiteDBConnection;
+    if (connectionExists.result && !consistencyResult.result) {
+      // Retrieve the existing connection
+      conn = await sqlite.retrieveConnection(this.dbName, false);
+    } else {
+      // Create or open a new connection
+      // mode "secret" is the SQLCipher mode for encrypted databases
+      if (this.encrypted) {
+        const { ensureEncryptionKey } = await import("../security/encryption-key");
+        await ensureEncryptionKey(sqlite);
+      }
+      const mode = this.encrypted ? "secret" : "no-encryption";
+      conn = await sqlite.createConnection(
+        this.dbName,
+        this.encrypted,
+        mode,
+        1, // version — schema version tracked by our own migrations table
+        false // readonly
+      );
+    }
+
     await conn.open();
 
-    // Enable foreign keys
+    // Enable foreign keys on every connection (SQLite default is OFF)
     await conn.execute("PRAGMA foreign_keys = ON");
 
     this.connection = conn;
@@ -84,26 +96,32 @@ export class CapacitorSqliteDriver implements SqlDriver {
 
     try {
       const result = await this.connection.execute(sql);
-      return { changes: result.changes?.changes || 0, lastId: result.changes?.lastId || 0 };
+      return {
+        changes: result.changes?.changes ?? 0,
+        lastId: result.changes?.lastId ?? 0,
+      };
     } catch (error) {
       throw this.mapError(error);
     }
   }
 
-  async run(sql: string, params: any[] = []): Promise<ExecuteResult> {
+  async run(sql: string, params: unknown[] = []): Promise<ExecuteResult> {
     if (!this.connection) {
       throw new DbErr("Database not open");
     }
 
     try {
-      const result = await this.connection.run(sql, params);
-      return { changes: result.changes?.changes || 0, lastId: result.changes?.lastId || 0 };
+      const result = await this.connection.run(sql, params, false);
+      return {
+        changes: result.changes?.changes ?? 0,
+        lastId: result.changes?.lastId ?? 0,
+      };
     } catch (error) {
       throw this.mapError(error);
     }
   }
 
-  async query(sql: string, params: any[] = []): Promise<QueryResult> {
+  async query(sql: string, params: unknown[] = []): Promise<QueryResult> {
     if (!this.connection) {
       throw new DbErr("Database not open");
     }
@@ -117,7 +135,9 @@ export class CapacitorSqliteDriver implements SqlDriver {
       }
 
       const columns = Object.keys(result.values[0]);
-      const values = result.values.map((row: any) => columns.map((col) => row[col]));
+      const values = result.values.map((row: Record<string, unknown>) =>
+        columns.map((col) => row[col])
+      );
 
       return { values, columns };
     } catch (error) {
@@ -143,7 +163,8 @@ export class CapacitorSqliteDriver implements SqlDriver {
 
   async rollbackTransaction(): Promise<void> {
     if (!this.connection) {
-      throw new DbErr("Database not open");
+      // No-op if not open
+      return;
     }
 
     await this.connection.rollbackTransaction();
@@ -155,31 +176,29 @@ export class CapacitorSqliteDriver implements SqlDriver {
     }
 
     const result = await this.connection.isTransactionActive();
-    return result.result === 1;
+    return result.result === true;
   }
 
   /**
    * Maps Capacitor plugin errors to typed DbError subclasses.
    * Never includes personal data in error messages.
    */
-  private mapError(error: unknown): DbError {
+  private mapError(error: unknown): DbErr {
     const message = error instanceof Error ? error.message : String(error);
 
-    // Check for constraint violations
     if (message.includes("UNIQUE constraint") || message.includes("PRIMARY KEY")) {
-      return new ConstraintErr("Constraint violation: duplicate or missing key");
+      return new ConstraintError("Constraint violation: duplicate or missing key");
     }
     if (message.includes("FOREIGN KEY constraint")) {
-      return new ConstraintErr("Constraint violation: foreign key");
+      return new ConstraintError("Constraint violation: foreign key");
     }
     if (message.includes("NOT NULL constraint")) {
-      return new ConstraintErr("Constraint violation: required field missing");
+      return new ConstraintError("Constraint violation: required field missing");
     }
     if (message.includes("CHECK constraint")) {
-      return new ConstraintErr("Constraint violation: check constraint failed");
+      return new ConstraintError("Constraint violation: check constraint failed");
     }
 
-    // Generic database error
     return new DbErr(`Database error: ${message}`);
   }
 }

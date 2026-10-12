@@ -97,47 +97,47 @@ export class SqliteDatabase implements Database {
     };
   }
 
-  private rowToIndicatorResult(row: any[], columns: string[]): IndicatorResult {
+  private rowToIndicatorResult(row: unknown[], columns: string[]): IndicatorResult {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
     return {
-      id: colMap.get("id"),
-      visit_id: colMap.get("visit_id"),
-      child_id: colMap.get("child_id"),
-      indicator: colMap.get("indicator"),
-      z_score: colMap.get("z_score"),
-      classification: colMap.get("classification"),
-      reference_version: colMap.get("reference_version"),
-      calculated_at: colMap.get("calculated_at"),
+      id: colMap.get("id") as string,
+      visit_id: colMap.get("visit_id") as string,
+      child_id: colMap.get("child_id") as string,
+      indicator: colMap.get("indicator") as IndicatorResult["indicator"],
+      z_score: (colMap.get("z_score") as number | null) ?? null,
+      classification: colMap.get("classification") as string,
+      reference_version: colMap.get("reference_version") as string,
+      calculated_at: colMap.get("calculated_at") as string,
     };
   }
 
-  private rowToImmunization(row: any[], columns: string[]): Immunization {
+  private rowToImmunization(row: unknown[], columns: string[]): Immunization {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
     return {
-      id: colMap.get("id"),
-      child_id: colMap.get("child_id"),
-      vaccine_code: colMap.get("vaccine_code"),
-      dose_number: colMap.get("dose_number"),
-      date_administered: colMap.get("date_administered"),
-      batch_number: colMap.get("batch_number"),
-      facility_name: colMap.get("facility_name"),
-      notes: colMap.get("notes"),
-      created_at: colMap.get("created_at"),
+      id: colMap.get("id") as string,
+      child_id: colMap.get("child_id") as string,
+      vaccine_code: colMap.get("vaccine_code") as string,
+      dose_number: colMap.get("dose_number") as number,
+      date_administered: colMap.get("date_administered") as string,
+      batch_number: (colMap.get("batch_number") as string | null) ?? null,
+      facility_name: (colMap.get("facility_name") as string | null) ?? null,
+      notes: (colMap.get("notes") as string | null) ?? null,
+      created_at: colMap.get("created_at") as string,
     };
   }
 
-  private rowToReminder(row: any[], columns: string[]): Reminder {
+  private rowToReminder(row: unknown[], columns: string[]): Reminder {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
     return {
-      id: colMap.get("id"),
-      child_id: colMap.get("child_id"),
-      reminder_type: colMap.get("reminder_type"),
-      target_date: colMap.get("target_date"),
-      title: colMap.get("title"),
-      description: colMap.get("description"),
+      id: colMap.get("id") as string,
+      child_id: colMap.get("child_id") as string,
+      reminder_type: (colMap.get("reminder_type") as Reminder["reminder_type"]) || "immunization",
+      target_date: colMap.get("target_date") as string,
+      title: colMap.get("title") as string,
+      description: (colMap.get("description") as string | null) ?? null,
       is_acknowledged: colMap.get("is_acknowledged") === 1,
-      notification_id: colMap.get("notification_id"),
-      created_at: colMap.get("created_at"),
+      notification_id: (colMap.get("notification_id") as number | null) ?? null,
+      created_at: colMap.get("created_at") as string,
     };
   }
 }

@@ -45,7 +45,7 @@ export class SqliteSettingsRepository implements SettingsRepository {
 
     const record: Record<string, string> = {};
     for (const row of result.values) {
-      record[row[0]] = row[1];
+      record[row[0] as string] = row[1] as string;
     }
 
     return record;

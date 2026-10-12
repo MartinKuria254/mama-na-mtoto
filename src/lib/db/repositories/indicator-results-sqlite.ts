@@ -23,7 +23,7 @@ export class SqliteIndicatorResultsRepository implements IndicatorResultsReposit
     indicator?: IndicatorResult["indicator"]
   ): Promise<IndicatorResult[]> {
     let sql = "SELECT id, visit_id, child_id, indicator, z_score, classification, reference_version, calculated_at FROM indicator_results WHERE child_id = ?";
-    const params: any[] = [childId];
+    const params: unknown[] = [childId];
 
     if (indicator) {
       sql += " AND indicator = ?";
@@ -93,18 +93,18 @@ export class SqliteIndicatorResultsRepository implements IndicatorResultsReposit
     }
   }
 
-  private rowToIndicatorResult(row: any[], columns: string[]): IndicatorResult {
+  private rowToIndicatorResult(row: unknown[], columns: string[]): IndicatorResult {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
 
     return {
-      id: colMap.get("id"),
-      visit_id: colMap.get("visit_id"),
-      child_id: colMap.get("child_id"),
-      indicator: colMap.get("indicator"),
-      z_score: colMap.get("z_score"),
-      classification: colMap.get("classification"),
-      reference_version: colMap.get("reference_version"),
-      calculated_at: colMap.get("calculated_at"),
+      id: colMap.get("id") as string,
+      visit_id: colMap.get("visit_id") as string,
+      child_id: colMap.get("child_id") as string,
+      indicator: colMap.get("indicator") as IndicatorResult["indicator"],
+      z_score: (colMap.get("z_score") as number | null) ?? null,
+      classification: colMap.get("classification") as string,
+      reference_version: colMap.get("reference_version") as string,
+      calculated_at: colMap.get("calculated_at") as string,
     };
   }
 }

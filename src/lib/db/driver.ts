@@ -13,7 +13,7 @@
  */
 
 export interface QueryResult {
-  values: any[][];
+  values: unknown[][];
   columns: string[];
 }
 
@@ -103,7 +103,7 @@ export interface SqlDriver {
    * @throws ConstraintError on constraint violation
    * @throws DbError on execution failure
    */
-  run(sql: string, params?: any[]): Promise<ExecuteResult>;
+  run(sql: string, params?: unknown[]): Promise<ExecuteResult>;
 
   /**
    * Executes a parameterized SELECT query.
@@ -113,7 +113,7 @@ export interface SqlDriver {
    * @returns Query result with values and column names
    * @throws DbError on execution failure
    */
-  query(sql: string, params?: any[]): Promise<QueryResult>;
+  query(sql: string, params?: unknown[]): Promise<QueryResult>;
 
   /**
    * Begins a transaction.

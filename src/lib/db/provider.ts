@@ -13,8 +13,6 @@
  */
 
 import { Capacitor } from "@capacitor/core";
-import type { SqlDriver } from "./driver";
-import { NodeSqliteDriver } from "./driver-node";
 import { CapacitorSqliteDriver } from "./driver-capacitor";
 import { runMigrations, MIGRATIONS } from "./migrations";
 import { createInMemoryDatabase, createSqliteDatabase, type Database } from "./repositories";

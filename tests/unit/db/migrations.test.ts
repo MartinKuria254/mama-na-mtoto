@@ -226,7 +226,10 @@ describe("Migration Runner", () => {
 
     // Check that UNIQUE constraint was added to immunizations
     const indexes = await driver.query("PRAGMA index_list(immunizations)");
-    const hasUnique = indexes.values.some((row: any[]) => row[1].includes("unique") || row[1] === "sqlite_autoindex_immunizations_1");
+    const hasUnique = indexes.values.some(
+      (row: unknown[]) =>
+        String(row[1] ?? "").includes("unique") || row[1] === "sqlite_autoindex_immunizations_1"
+    );
     expect(hasUnique).toBe(true);
   });
 });

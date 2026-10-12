@@ -5,8 +5,7 @@
  * Works identically on both Node test driver and Capacitor native driver.
  */
 
-import type { SqlDriver, NotFoundError, ConstraintError } from "../driver";
-import { NotFoundError as DbNotFoundError, ConstraintError as DbConstraintError } from "../driver";
+import type { SqlDriver } from "../driver";
 import type { Child } from "../schema";
 import type { ChildrenRepository, CreateChildInput } from "./children";
 
@@ -109,23 +108,23 @@ export class SqliteChildrenRepository implements ChildrenRepository {
     return result.changes > 0;
   }
 
-  private rowToChild(row: any[], columns: string[]): Child {
+  private rowToChild(row: unknown[], columns: string[]): Child {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
 
     return {
-      id: colMap.get("id"),
-      first_name: colMap.get("first_name"),
-      last_name: colMap.get("last_name"),
-      sex: colMap.get("sex"),
-      date_of_birth: colMap.get("date_of_birth"),
-      gestational_age_weeks: colMap.get("gestational_age_weeks"),
-      birth_weight_kg: colMap.get("birth_weight_kg"),
-      birth_length_cm: colMap.get("birth_length_cm"),
-      birth_head_circumference_cm: colMap.get("birth_head_circumference_cm"),
-      malaria_vaccine_area: colMap.get("malaria_vaccine_area"),
-      yellow_fever_area: colMap.get("yellow_fever_area"),
-      created_at: colMap.get("created_at"),
-      updated_at: colMap.get("updated_at"),
+      id: colMap.get("id") as string,
+      first_name: colMap.get("first_name") as string,
+      last_name: colMap.get("last_name") as string,
+      sex: colMap.get("sex") as "male" | "female",
+      date_of_birth: colMap.get("date_of_birth") as string,
+      gestational_age_weeks: colMap.get("gestational_age_weeks") as number,
+      birth_weight_kg: colMap.get("birth_weight_kg") as number,
+      birth_length_cm: colMap.get("birth_length_cm") as number | null,
+      birth_head_circumference_cm: colMap.get("birth_head_circumference_cm") as number | null,
+      malaria_vaccine_area: colMap.get("malaria_vaccine_area") as "yes" | "no" | "unknown",
+      yellow_fever_area: colMap.get("yellow_fever_area") as "yes" | "no" | "unknown",
+      created_at: colMap.get("created_at") as string,
+      updated_at: colMap.get("updated_at") as string,
     };
   }
 }

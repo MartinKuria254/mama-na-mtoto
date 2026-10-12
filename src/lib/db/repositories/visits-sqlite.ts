@@ -106,22 +106,22 @@ export class SqliteVisitsRepository implements VisitsRepository {
     return updated;
   }
 
-  private rowToVisit(row: any[], columns: string[]): Visit {
+  private rowToVisit(row: unknown[], columns: string[]): Visit {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
 
     return {
-      id: colMap.get("id"),
-      child_id: colMap.get("child_id"),
-      visit_date: colMap.get("visit_date"),
-      age_in_days: colMap.get("age_in_days"),
-      weight_kg: colMap.get("weight_kg"),
-      length_height_cm: colMap.get("length_height_cm"),
+      id: colMap.get("id") as string,
+      child_id: colMap.get("child_id") as string,
+      visit_date: colMap.get("visit_date") as string,
+      age_in_days: colMap.get("age_in_days") as number,
+      weight_kg: (colMap.get("weight_kg") as number | null) ?? null,
+      length_height_cm: (colMap.get("length_height_cm") as number | null) ?? null,
       length_measured_lying: colMap.get("length_measured_lying") === 1,
-      head_circumference_cm: colMap.get("head_circumference_cm"),
-      muac_cm: colMap.get("muac_cm"),
+      head_circumference_cm: (colMap.get("head_circumference_cm") as number | null) ?? null,
+      muac_cm: (colMap.get("muac_cm") as number | null) ?? null,
       bilateral_oedema: colMap.get("bilateral_oedema") === 1,
-      clinical_notes: colMap.get("clinical_notes"),
-      created_at: colMap.get("created_at"),
+      clinical_notes: (colMap.get("clinical_notes") as string | null) ?? null,
+      created_at: colMap.get("created_at") as string,
     };
   }
 }

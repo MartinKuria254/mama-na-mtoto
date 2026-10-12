@@ -64,19 +64,19 @@ export class SqliteImmunizationsRepository implements ImmunizationsRepository {
     await this.driver.run("DELETE FROM immunizations");
   }
 
-  private rowToImmunization(row: any[], columns: string[]): Immunization {
+  private rowToImmunization(row: unknown[], columns: string[]): Immunization {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
 
     return {
-      id: colMap.get("id"),
-      child_id: colMap.get("child_id"),
-      vaccine_code: colMap.get("vaccine_code"),
-      dose_number: colMap.get("dose_number"),
-      date_administered: colMap.get("date_administered"),
-      batch_number: colMap.get("batch_number"),
-      facility_name: colMap.get("facility_name"),
-      notes: colMap.get("notes"),
-      created_at: colMap.get("created_at"),
+      id: colMap.get("id") as string,
+      child_id: colMap.get("child_id") as string,
+      vaccine_code: colMap.get("vaccine_code") as string,
+      dose_number: colMap.get("dose_number") as number,
+      date_administered: colMap.get("date_administered") as string,
+      batch_number: (colMap.get("batch_number") as string | null) ?? null,
+      facility_name: (colMap.get("facility_name") as string | null) ?? null,
+      notes: (colMap.get("notes") as string | null) ?? null,
+      created_at: colMap.get("created_at") as string,
     };
   }
 }

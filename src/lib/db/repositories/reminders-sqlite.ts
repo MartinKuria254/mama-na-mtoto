@@ -20,7 +20,7 @@ export class SqliteRemindersRepository implements RemindersRepository {
 
   async findPending(horizonDate?: string): Promise<Reminder[]> {
     let sql = "SELECT id, child_id, reminder_type, target_date, title, description, is_acknowledged, notification_id, created_at FROM reminders WHERE is_acknowledged = 0";
-    const params: any[] = [];
+    const params: unknown[] = [];
 
     if (horizonDate) {
       sql += " AND target_date <= ?";
@@ -97,19 +97,19 @@ export class SqliteRemindersRepository implements RemindersRepository {
     await this.driver.run("DELETE FROM reminders");
   }
 
-  private rowToReminder(row: any[], columns: string[]): Reminder {
+  private rowToReminder(row: unknown[], columns: string[]): Reminder {
     const colMap = new Map(columns.map((col, idx) => [col, row[idx]]));
 
     return {
-      id: colMap.get("id"),
-      child_id: colMap.get("child_id"),
-      reminder_type: colMap.get("reminder_type"),
-      target_date: colMap.get("target_date"),
-      title: colMap.get("title"),
-      description: colMap.get("description"),
+      id: colMap.get("id") as string,
+      child_id: colMap.get("child_id") as string,
+      reminder_type: (colMap.get("reminder_type") as Reminder["reminder_type"]) || "immunization",
+      target_date: colMap.get("target_date") as string,
+      title: colMap.get("title") as string,
+      description: (colMap.get("description") as string | null) ?? null,
       is_acknowledged: colMap.get("is_acknowledged") === 1,
-      notification_id: colMap.get("notification_id"),
-      created_at: colMap.get("created_at"),
+      notification_id: (colMap.get("notification_id") as number | null) ?? null,
+      created_at: colMap.get("created_at") as string,
     };
   }
 }

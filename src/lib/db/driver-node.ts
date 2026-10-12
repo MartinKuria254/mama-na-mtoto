@@ -64,31 +64,31 @@ export class NodeSqliteDriver implements SqlDriver {
     }
   }
 
-  async run(sql: string, params: any[] = []): Promise<ExecuteResult> {
+  async run(sql: string, params: unknown[] = []): Promise<ExecuteResult> {
     if (!this.db) {
       throw new DbError("Database not open");
     }
 
     try {
       const stmt = this.db.prepare(sql);
-      const result = stmt.run(...params);
+      const result = (stmt.run as (...args: unknown[]) => { changes: number | bigint; lastInsertRowid: number | bigint })(...params);
       return {
-        changes: result.changes,
-        lastId: result.lastInsertRowid,
+        changes: typeof result.changes === "bigint" ? Number(result.changes) : result.changes,
+        lastId: typeof result.lastInsertRowid === "bigint" ? Number(result.lastInsertRowid) : result.lastInsertRowid,
       };
     } catch (error) {
       throw this.mapError(error);
     }
   }
 
-  async query(sql: string, params: any[] = []): Promise<QueryResult> {
+  async query(sql: string, params: unknown[] = []): Promise<QueryResult> {
     if (!this.db) {
       throw new DbError("Database not open");
     }
 
     try {
       const stmt = this.db.prepare(sql);
-      const rows = stmt.all(...params) as any[];
+      const rows = (stmt.all as (...args: unknown[]) => Record<string, unknown>[])(...params);
 
       // node:sqlite returns array of objects, convert to array of arrays
       // Extract column names from the first row if available

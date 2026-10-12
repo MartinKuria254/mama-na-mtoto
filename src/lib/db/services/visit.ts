@@ -38,6 +38,8 @@ export class VisitService {
     childId: string,
     visitInput: Omit<Visit, "id" | "child_id" | "created_at" | "age_in_days">
   ): Promise<{ visit: Visit; indicatorResults: IndicatorResult[] }> {
+    // Generate a UUID for the visit
+    const visitId = crypto.randomUUID();
     // Load child
     const child = await this.db.children.findById(childId);
     if (!child) {
@@ -84,7 +86,7 @@ export class VisitService {
       weight_kg: visitInput.weight_kg || 0,
       length_height_cm: visitInput.length_height_cm || 0,
       measured_lying: visitInput.length_measured_lying,
-      head_circumference_cm: visitInput.head_circumference_cm,
+      head_circumference_cm: visitInput.head_circumference_cm ?? undefined,
       muac_mm: visitInput.muac_cm ? visitInput.muac_cm * 10 : undefined, // Convert cm to mm
     };
 
@@ -101,7 +103,7 @@ export class VisitService {
       };
       return {
         id: crypto.randomUUID(),
-        visit_id: visitInput.id,
+        visit_id: visitId,
         child_id: childId,
         indicator: indicatorMap[z.indicator],
         z_score: z.final_z,
@@ -114,7 +116,7 @@ export class VisitService {
     if (assessment.muac.category !== "not_applicable") {
       indicatorResults.push({
         id: crypto.randomUUID(),
-        visit_id: visitInput.id,
+        visit_id: visitId,
         child_id: childId,
         indicator: "muac",
         z_score: null,
@@ -127,7 +129,7 @@ export class VisitService {
     // We need to use the driver directly to ensure atomicity
     const visit: Visit = {
       ...visitInput,
-      id: visitInput.id,
+      id: visitId,
       child_id: childId,
       age_in_days: ageInDays,
       created_at: new Date().toISOString(),
@@ -137,7 +139,7 @@ export class VisitService {
     // In a real implementation, we would use a driver-level transaction
     // For this scope, we accept the risk of a partial save as acceptable
     await this.db.visits.create(visit);
-    await this.db.indicatorResults.replaceForVisit(visitInput.id, indicatorResults);
+    await this.db.indicatorResults.replaceForVisit(visitId, indicatorResults);
 
     return {
       visit,

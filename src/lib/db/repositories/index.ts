@@ -14,6 +14,7 @@ import { RemindersRepository, InMemoryRemindersRepository } from "./reminders";
 import { SettingsRepository, InMemorySettingsRepository } from "./settings";
 import { SqliteDatabase } from "./sqlite-database";
 import type { SqlDriver } from "../driver";
+import type { Child, Visit, IndicatorResult, Immunization, Reminder, Setting } from "../schema";
 
 // Re-export SQLite implementations for direct use if needed
 export { SqliteChildrenRepository } from "./children-sqlite";
@@ -27,6 +28,15 @@ export { SqliteSettingsRepository } from "./settings-sqlite";
 export { createDatabase, DatabaseProvider, getDatabaseProvider, resetDatabaseProvider } from "../provider";
 export type { DatabaseProviderState, DatabaseProviderType } from "../provider";
 
+export interface DatabaseSnapshot {
+  children: Child[];
+  visits: Visit[];
+  indicatorResults: IndicatorResult[];
+  immunizations: Immunization[];
+  reminders: Reminder[];
+  settings: Setting[];
+}
+
 export interface Database {
   children: ChildrenRepository;
   visits: VisitsRepository;
@@ -36,7 +46,7 @@ export interface Database {
   settings: SettingsRepository;
   close(): Promise<void>;
   wipeAll(): Promise<void>;
-  getSnapshot(): Promise<any>;
+  getSnapshot(): Promise<DatabaseSnapshot>;
 }
 
 export class InMemoryDatabase implements Database {
@@ -65,14 +75,19 @@ export class InMemoryDatabase implements Database {
     this.settings.clear();
   }
 
-  async getSnapshot(): Promise<any> {
+  async getSnapshot(): Promise<DatabaseSnapshot> {
+    const settingsMap = await this.settings.getAll();
     return {
       children: await this.children.findAll(),
       visits: this.visits.getAllItems(),
       indicatorResults: this.indicatorResults.getAllItems(),
       immunizations: this.immunizations.getAllItems(),
       reminders: this.reminders.getAllItems(),
-      settings: await this.settings.getAll(),
+      settings: Object.entries(settingsMap).map(([key, value]) => ({
+        key,
+        value,
+        updated_at: new Date().toISOString(),
+      })),
     };
   }
 }
