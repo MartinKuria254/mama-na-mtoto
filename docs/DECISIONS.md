@@ -156,7 +156,7 @@ The developer test page (`/dev/growth`) allows verification of calculation engin
 
 ---
 
-## 9. KEPI Immunization Engine Architecture
+## 12. KEPI Immunization Engine Architecture
 
 ### 9.1 Derived Status is Never Stored
 - Vaccine dose status (administered, due, overdue, etc.) and scheduled immunization dates are NEVER persisted in SQLite.
@@ -175,4 +175,60 @@ The developer test page (`/dev/growth`) allows verification of calculation engin
 ### 9.4 Dev-Only ICS Parser Library: `node-ical` (v0.27.3, Apache-2.0)
 - **Selection**: `node-ical` added as a `devDependency` for test validation.
 - **Rationale & License**: Open source under Apache-2.0 license, widely maintained with synchronous parsing (`node-ical.sync.parseICS`), and strictly used inside test harnesses (`tests/unit/reminders/ics.test.ts`). Zero runtime bundle impact. Validates RFC 5545 adherence (VEVENT, VALUE=DATE, VALARM alarms, UID format).
+
+---
+
+## 13. SQLite Plugin Selection
+
+### Selection: `@capacitor-community/sqlite` (v8.1.1)
+
+`DECISIONS.md` section 3 (setup) referenced this plugin. It is installed and active.
+
+### Rationale
+- Widely used, actively maintained Capacitor v6/v7 compatible plugin.
+- Built-in SQLCipher support for at-rest encryption without additional native libraries.
+- Provides `SQLiteConnection` wrapper with `createConnection`, `checkConnectionsConsistency`, `retrieveConnection` — enabling idempotent open/close on hot reload.
+- Compatible with `output: "export"` when imported dynamically (client-only).
+
+---
+
+## 14. Node Test Driver Choice (CI)
+
+### Selection: `node:sqlite` (Node built-in, available since Node 22.5.0)
+
+### Rationale
+- Zero additional dependencies: no native compilation, no WASM, no extra install.
+- Works on Windows CI without platform-specific build steps.
+- Synchronous API wraps cleanly into async `SqlDriver` interface.
+- The repo's Node version (confirmed via `node --version`) is 22+. If a future CI job uses Node < 22, fall back to `sql.js` (pure WASM) and update this section.
+- **Caveat**: `node:sqlite` is marked experimental as of Node 22; the `ExperimentalWarning` is suppressed in test output with `--no-warnings` if needed.
+
+---
+
+## 15. SQLite Encryption Design and Key Lifecycle
+
+### Decision
+- Encryption at rest via SQLCipher, configured through the `@capacitor-community/sqlite` plugin.
+- Build-time flag: `NEXT_PUBLIC_DB_ENCRYPTION` (default `"true"` on native; set `"false"` only for development).
+- Key generation: a random 32-byte key generated with `crypto.getRandomValues` on first run.
+- Key storage: the plugin's own passphrase storage (`setEncryptionSecret` / `checkEncryptionSecret`), which on Android 6+ uses the Android Keystore via `EncryptedSharedPreferences`. This is hardware-backed on devices with a Trusted Execution Environment. Never stored in localStorage, plain Preferences, or logs.
+- Encryption is decided at database CREATION. The plugin does not support converting an existing unencrypted database to encrypted in-place without data migration. If an existing unencrypted database is detected (e.g., on first upgrade from a non-encrypted build), the app must wipe and recreate, requiring explicit user confirmation. **[NEEDS REVIEW before enabling encryption in production]**.
+- Database-unavailable state: if the key is missing, wrong, or the database cannot be opened, the app enters an explicit `"error"` state via `DatabaseProvider`. The UI shows a typed error message (no personal data). Recovery path: restore from backup (future track), or reset via "Wipe all data" after explicit confirmation. The app NEVER auto-deletes data.
+
+### Auto Backup
+- Auto Backup remains disabled as per Decision 6 (`android:allowBackup="false"` in `AndroidManifest.xml`).
+- The SQLite database file and the Keystore-backed key are therefore not copied to Google Drive.
+- **[NEEDS VERIFICATION on real device]**: Confirm that `adb backup` and the Auto Backup service do not capture the database file at `/data/data/ke.mamanamtoto.app/databases/mama_na_mtoto.db`.
+
+---
+
+## 16. Repository Access Policy
+
+### Rules (enforce in code review)
+- Repositories are accessed ONLY via the `useRepositories()` hook or the `Database` interface obtained from `getDatabaseProvider().getDatabase()`.
+- No component, page, or service imports a concrete repository class (`SqliteChildrenRepository`, `InMemoryChildrenRepository`, etc.) directly.
+- The `syncReminders` scheduler receives a `RemindersRepository` instance from the caller; it does not import one itself.
+- Migrations are **immutable once committed**. Never edit an existing migration file. Add new numbered files for every change. Rolling back is not supported — write migrations carefully.
+- Derived values (vaccine status, scheduled dates, due/overdue flags) are NEVER stored in SQLite. Compute at read-time from raw facts.
+- Never log row contents, names, dates of birth, or measurements. Logs may contain row counts, table names, and schema versions only.
 

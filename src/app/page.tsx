@@ -38,6 +38,12 @@ export default function Home() {
               >
                 Vaccine Tools
               </Link>
+              <Link
+                href="/dev/database"
+                className="flex h-12 w-full items-center justify-center rounded-full bg-purple-600 text-white px-5 transition-colors hover:bg-purple-700 md:w-[180px]"
+              >
+                Database Tools
+              </Link>
             </>
           )}
         </div>

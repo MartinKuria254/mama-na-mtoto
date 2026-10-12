@@ -96,8 +96,6 @@ CREATE TABLE IF NOT EXISTS children (
   birth_weight_kg REAL NOT NULL,
   birth_length_cm REAL,
   birth_head_circumference_cm REAL,
-  malaria_vaccine_area TEXT NOT NULL DEFAULT 'unknown' CHECK(malaria_vaccine_area IN ('yes', 'no', 'unknown')),
-  yellow_fever_area TEXT NOT NULL DEFAULT 'unknown' CHECK(yellow_fever_area IN ('yes', 'no', 'unknown')),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -147,7 +145,8 @@ CREATE TABLE IF NOT EXISTS immunizations (
   facility_name TEXT,
   notes TEXT,
   created_at TEXT NOT NULL,
-  FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE
+  FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE,
+  UNIQUE(child_id, vaccine_code, dose_number)
 );
 
 CREATE INDEX IF NOT EXISTS idx_immunizations_child ON immunizations(child_id, vaccine_code, dose_number);

@@ -6,6 +6,8 @@ export default defineConfig({
     globals: true,
     environment: "node",
     include: ["tests/**/*.test.ts", "src/**/*.test.ts"],
+    // The node:sqlite module is available in Node 22.5.0+ without flags since 22.13.0
+    // For older versions, the --experimental-sqlite flag would be needed
   },
   resolve: {
     alias: [

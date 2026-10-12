@@ -23,6 +23,12 @@
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import type { PlannedReminder, PlannerOutput } from "./planner";
+import { planReminders } from "./planner";
+import { buildSchedule } from "../kepi/schedule";
+import type { RemindersRepository } from "../db/repositories/reminders";
+import type { Database } from "../db/repositories";
+import type { Reminder } from "../db/schema";
+import { getDatabaseProvider } from "../db/provider";
 import {
   NOTIFICATION_CHANNEL_ID,
   NOTIFICATION_CHANNEL_NAME,
@@ -36,12 +42,46 @@ export interface SyncReport {
 }
 
 /**
- * Synchronizes planned reminders to the device's local notification system.
+ * Synchronizes planned reminders to both the local database repository and device notifications.
  *
  * @param planned - Output from planReminders()
+ * @param remindersRepo - Optional RemindersRepository. If omitted, attempts to obtain from global database provider.
  * @returns Report of what was scheduled and permission state
  */
-export async function syncReminders(planned: PlannerOutput): Promise<SyncReport> {
+export async function syncReminders(
+  planned: PlannerOutput,
+  remindersRepo?: RemindersRepository
+): Promise<SyncReport> {
+  // Determine repository to persist reminders into
+  let repo = remindersRepo;
+  if (!repo) {
+    try {
+      const provider = getDatabaseProvider();
+      if (provider.getState().status === "ready") {
+        repo = provider.getDatabase().reminders;
+      }
+    } catch {
+      // Ignored if provider not ready or in isolated tests
+    }
+  }
+
+  // Persist planned reminders if repository is available
+  if (repo) {
+    const entries: Omit<Reminder, "created_at">[] = planned.reminders
+      .filter((r) => !r.dropped)
+      .map((r) => ({
+        id: `reminder-${r.childId}-${r.id}`,
+        child_id: r.childId,
+        reminder_type: "immunization",
+        target_date: r.targetDate,
+        title: r.title || buildNotificationTitle(r),
+        description: r.body || buildNotificationBody(r),
+        is_acknowledged: false,
+        notification_id: r.id,
+      }));
+    await repo.replaceAll(entries);
+  }
+
   // Web: no-op with clear result
   if (!Capacitor.isNativePlatform()) {
     return {
@@ -84,6 +124,60 @@ export async function syncReminders(planned: PlannerOutput): Promise<SyncReport>
     permissionState,
   };
 }
+
+/**
+ * Synchronizes reminders for all children stored in the database.
+ * Computes schedules via KEPI engine, plans reminders, and persists to both repository and device.
+ *
+ * @param database - Optional database instance. Defaults to global database provider instance.
+ */
+export async function syncAllReminders(database?: Database): Promise<SyncReport> {
+  const db = database || getDatabaseProvider().getDatabase();
+  const children = await db.children.findAll();
+  const today = new Date().toISOString().split("T")[0];
+
+  const vaccineChildren = children.map((c) => ({
+    id: c.id,
+    date_of_birth: c.date_of_birth,
+    sex: c.sex,
+    malaria_vaccine_area: c.malaria_vaccine_area,
+    yellow_fever_area: c.yellow_fever_area,
+  }));
+
+  const schedules = new Map<string, ReturnType<typeof buildSchedule>>();
+  for (const child of children) {
+    const immunizations = await db.immunizations.findByChildId(child.id);
+    const administered = immunizations.map((i) => ({
+      vaccine_code: i.vaccine_code,
+      date_administered: i.date_administered,
+    }));
+    const childSchedule = buildSchedule(
+      {
+        id: child.id,
+        date_of_birth: child.date_of_birth,
+        sex: child.sex,
+        malaria_vaccine_area: child.malaria_vaccine_area,
+        yellow_fever_area: child.yellow_fever_area,
+      },
+      administered,
+      today
+    );
+    schedules.set(child.id, childSchedule);
+  }
+
+  const showNameSetting = await db.settings.get("show_child_name_in_notifications");
+  const planned = planReminders({
+    children: vaccineChildren,
+    schedules,
+    settings: {
+      show_child_name_in_notifications: showNameSetting === "true",
+    },
+    now: today,
+  });
+
+  return syncReminders(planned, db.reminders);
+}
+
 
 /**
  * Ensures notification permission is granted.
