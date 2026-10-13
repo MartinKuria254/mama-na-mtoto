@@ -536,10 +536,13 @@ export async function createAndShareBackup(
       directory: Directory.Cache,
       encoding: Encoding.UTF8,
     });
-    await Share.share({
-      title: "Mama na Mtoto backup",
-      url: file.uri,
-      dialogTitle: "Save Mama na Mtoto backup",
+    const { withLockSuspended } = await import("@/lib/lock/service");
+    await withLockSuspended(async () => {
+      await Share.share({
+        title: "Mama na Mtoto backup",
+        url: file.uri,
+        dialogTitle: "Save Mama na Mtoto backup",
+      });
     });
   } else {
     if (typeof document === "undefined") throw new BackupError("EXPORT_FAILED", "Backup export is unavailable.");

@@ -81,8 +81,11 @@ export default function RemindersSettingsPage() {
 
   const handleOpenNotificationSettings = async () => {
     await runWithBusy(async () => {
-      const { SettingsLauncher } = await import("@capawesome/capacitor-settings-launcher");
-      await SettingsLauncher.openNotificationSettings();
+      const { withLockSuspended } = await import("@/lib/lock/service");
+      await withLockSuspended(async () => {
+        const { SettingsLauncher } = await import("@capawesome/capacitor-settings-launcher");
+        await SettingsLauncher.openNotificationSettings();
+      });
     });
   };
 

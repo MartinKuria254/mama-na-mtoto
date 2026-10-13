@@ -40,7 +40,18 @@ export function ReminderLifecycle() {
       void import("@capacitor/local-notifications")
         .then(({ LocalNotifications }) =>
           LocalNotifications.addListener("localNotificationActionPerformed", (action) => {
-            routeForNotification(action.notification.extra, (path) => router.push(path));
+            routeForNotification(action.notification.extra, (path) => {
+              void import("@/lib/lock/service").then(({ getActiveLockManager }) => {
+                void import("@/components/lock/LockGate").then(({ setPendingUnlockRoute }) => {
+                  const manager = getActiveLockManager();
+                  if (manager.isLocked && manager.isEnabled) {
+                    setPendingUnlockRoute(path);
+                  } else {
+                    router.push(path);
+                  }
+                });
+              });
+            });
           })
         )
         .then((handle) => {

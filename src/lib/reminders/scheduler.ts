@@ -194,9 +194,12 @@ export async function checkReminderPermission(): Promise<ReminderPermission> {
 
 export async function requestReminderPermission(): Promise<ReminderPermission> {
   if (!Capacitor.isNativePlatform()) return "web";
-  const notifications = await localNotifications();
-  const result = await notifications.requestPermissions();
-  return normalizePermission(result.display);
+  const { withLockSuspended } = await import("@/lib/lock/service");
+  return withLockSuspended(async () => {
+    const notifications = await localNotifications();
+    const result = await notifications.requestPermissions();
+    return normalizePermission(result.display);
+  });
 }
 
 /**

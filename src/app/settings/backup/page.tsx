@@ -561,7 +561,11 @@ export default function BackupSettingsPage() {
                     <button
                       type="button"
                       id="btn-select-file"
-                      onClick={() => fileInput.current?.click()}
+                      onClick={() => {
+                        void import("@/lib/lock/service").then(({ withLockSuspended }) => {
+                          void withLockSuspended(() => fileInput.current?.click());
+                        });
+                      }}
                       className="w-full min-h-[80px] rounded-2xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 hover:border-emerald-600 dark:hover:border-emerald-500 bg-zinc-50/50 dark:bg-zinc-800/30 flex flex-col items-center justify-center p-4 transition gap-1 group"
                     >
                       <span className="text-2xl group-hover:scale-110 transition-transform">📂</span>

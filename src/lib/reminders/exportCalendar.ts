@@ -53,10 +53,13 @@ async function shareNative(filename: string, content: string): Promise<void> {
     directory: Directory.Cache,
     encoding: Encoding.UTF8,
   });
-  await Share.share({
-    title: "Mama na Mtoto vaccine dates",
-    url: file.uri,
-    dialogTitle: "Add vaccine dates to your calendar",
+  const { withLockSuspended } = await import("@/lib/lock/service");
+  await withLockSuspended(async () => {
+    await Share.share({
+      title: "Mama na Mtoto vaccine dates",
+      url: file.uri,
+      dialogTitle: "Add vaccine dates to your calendar",
+    });
   });
 }
 
