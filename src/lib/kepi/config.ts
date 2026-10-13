@@ -21,8 +21,11 @@ export const REMIND_WHEN_PREVIOUS_UNRECORDED = true;
 /** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. Lead reminder before recommended_date. */
 export const REMINDER_LEAD_DAYS = 3;
 
-/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. */
-export const ROLLING_WINDOW_DAYS = 45;
+// UNREVIEWED ENGINEERING DEFAULT: needs clinician review.
+export const IOS_REMINDER_WINDOW_DAYS = 45;
+
+// UNREVIEWED ENGINEERING DEFAULT: needs clinician review.
+export const ANDROID_REMINDER_WINDOW_DAYS = 180;
 
 /** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. */
 export const NUDGE_INTERVAL_DAYS = 7;
@@ -30,8 +33,15 @@ export const NUDGE_INTERVAL_DAYS = 7;
 /** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. */
 export const MAX_NUDGES = 2;
 
-/** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. Cap on pending notifications. */
-export const MAX_PENDING = 60;
+// UNREVIEWED ENGINEERING DEFAULT: needs clinician review.
+export const IOS_MAX_PENDING_NOTIFICATIONS = 64;
+
+// UNREVIEWED ENGINEERING DEFAULT: needs clinician review.
+export const ANDROID_MAX_PENDING_NOTIFICATIONS = 128;
+
+/** Backward-compatible iOS defaults used by callers without a platform. */
+export const ROLLING_WINDOW_DAYS = IOS_REMINDER_WINDOW_DAYS;
+export const MAX_PENDING = IOS_MAX_PENDING_NOTIFICATIONS;
 
 /** UNREVIEWED ENGINEERING DEFAULT: needs clinician review. Local clock time for reminders. */
 export const REMINDER_HOUR_LOCAL = 8;

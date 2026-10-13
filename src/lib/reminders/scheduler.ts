@@ -21,7 +21,6 @@
  */
 
 import { Capacitor } from "@capacitor/core";
-import { LocalNotifications } from "@capacitor/local-notifications";
 import type { PlannedReminder, PlannerOutput } from "./planner";
 import { planReminders } from "./planner";
 import { buildSchedule } from "../kepi/schedule";
@@ -29,16 +28,23 @@ import type { RemindersRepository } from "../db/repositories/reminders";
 import type { Database } from "../db/repositories";
 import type { Reminder } from "../db/schema";
 import { getDatabaseProvider } from "../db/provider";
+import { readReminderSettings } from "./settings";
+import type {
+  NotificationPort,
+  PendingNotification,
+  ReminderPermission,
+  SyncReport,
+} from "./notification-port";
 import {
   NOTIFICATION_CHANNEL_ID,
   NOTIFICATION_CHANNEL_NAME,
   NOTIFICATION_CHANNEL_VISIBILITY_PRIVATE,
 } from "../kepi/config";
 
-export interface SyncReport {
-  scheduledCount: number;
-  droppedCount: number;
-  permissionState: "granted" | "denied" | "prompt" | "web";
+export type { SyncReport } from "./notification-port";
+
+async function localNotifications() {
+  return (await import("@capacitor/local-notifications")).LocalNotifications;
 }
 
 /**
@@ -52,77 +58,51 @@ export async function syncReminders(
   planned: PlannerOutput,
   remindersRepo?: RemindersRepository
 ): Promise<SyncReport> {
-  // Determine repository to persist reminders into
-  let repo = remindersRepo;
-  if (!repo) {
-    try {
-      const provider = getDatabaseProvider();
-      if (provider.getState().status === "ready") {
-        repo = provider.getDatabase().reminders;
-      }
-    } catch {
-      // Ignored if provider not ready or in isolated tests
-    }
+  const repo = remindersRepo ?? getReadyReminderRepository();
+  const native = Capacitor.isNativePlatform();
+  const permissionState = native ? await checkReminderPermission() : "web";
+
+  if (native && permissionState !== "granted") {
+    await cancelAll();
+    await repo?.replaceAll([]);
+    return {
+      scheduledCount: 0,
+      droppedCount: planned.reminders.length + planned.droppedCount,
+      permissionState,
+    };
   }
 
-  // Persist planned reminders if repository is available
   if (repo) {
     const entries: Omit<Reminder, "created_at">[] = planned.reminders
-      .filter((r) => !r.dropped)
-      .map((r) => ({
-        id: `reminder-${r.childId}-${r.id}`,
-        child_id: r.childId,
+      .filter((reminder) => !reminder.dropped && reminder.kind !== "keep_alive" && reminder.childId)
+      .map((reminder) => ({
+        id: `reminder-${reminder.childId}-${reminder.id}`,
+        child_id: reminder.childId,
         reminder_type: "immunization",
-        target_date: r.targetDate,
-        title: r.title || buildNotificationTitle(r),
-        description: r.body || buildNotificationBody(r),
+        target_date: reminder.targetDate,
+        title: reminder.title,
+        description: reminder.body,
         is_acknowledged: false,
-        notification_id: r.id,
+        notification_id: reminder.id,
       }));
     await repo.replaceAll(entries);
   }
 
-  // Web: no-op with clear result
-  if (!Capacitor.isNativePlatform()) {
-    return {
-      scheduledCount: 0,
-      droppedCount: planned.droppedCount,
-      permissionState: "web",
-    };
+  if (!native) {
+    return { scheduledCount: 0, droppedCount: planned.droppedCount, permissionState: "web" };
   }
 
-  // Check and request permission
-  const permissionState = await ensurePermission();
-  if (permissionState === "denied") {
-    return {
-      scheduledCount: 0,
-      droppedCount: planned.reminders.length + planned.droppedCount,
-      permissionState: "denied",
-    };
-  }
-
-  // Create notification channel (Android)
   await createNotificationChannel();
-
-  // Cancel all previously scheduled notifications from this app
   await cancelAll();
 
-  // Schedule planned reminders
   let scheduledCount = 0;
   for (const reminder of planned.reminders) {
     if (reminder.dropped) continue;
-
-    const success = await scheduleNotification(reminder);
-    if (success) {
-      scheduledCount++;
-    }
+    await scheduleNotification(reminder);
+    scheduledCount += 1;
   }
 
-  return {
-    scheduledCount,
-    droppedCount: planned.droppedCount,
-    permissionState,
-  };
+  return { scheduledCount, droppedCount: planned.droppedCount, permissionState };
 }
 
 /**
@@ -133,8 +113,12 @@ export async function syncReminders(
  */
 export async function syncAllReminders(database?: Database): Promise<SyncReport> {
   const db = database || getDatabaseProvider().getDatabase();
-  const children = await db.children.findAll();
-  const today = new Date().toISOString().split("T")[0];
+  const [children, settings] = await Promise.all([
+    db.children.findAll(),
+    readReminderSettings(db.settings),
+  ]);
+  const now = new Date();
+  const today = localDate(now);
 
   const vaccineChildren = children.map((c) => ({
     id: c.id,
@@ -165,14 +149,16 @@ export async function syncAllReminders(database?: Database): Promise<SyncReport>
     schedules.set(child.id, childSchedule);
   }
 
-  const showNameSetting = await db.settings.get("show_child_name_in_notifications");
   const planned = planReminders({
     children: vaccineChildren,
     schedules,
     settings: {
-      show_child_name_in_notifications: showNameSetting === "true",
+      show_child_name_in_notifications: settings.showChildName,
+      language: settings.language,
     },
     now: today,
+    platform: Capacitor.getPlatform() === "android" ? "android" : "ios",
+    currentTime: { hour: now.getHours(), minute: now.getMinutes() },
   });
 
   return syncReminders(planned, db.reminders);
@@ -182,122 +168,79 @@ export async function syncAllReminders(database?: Database): Promise<SyncReport>
 /**
  * Ensures notification permission is granted.
  */
-async function ensurePermission(): Promise<"granted" | "denied" | "prompt"> {
-  const permissions = await LocalNotifications.checkPermissions();
-
-  if (permissions.display === "granted") {
-    return "granted";
+function getReadyReminderRepository(): RemindersRepository | undefined {
+  try {
+    const provider = getDatabaseProvider();
+    return provider.getState().status === "ready"
+      ? provider.getDatabase().reminders
+      : undefined;
+  } catch {
+    return undefined;
   }
+}
 
-  if (permissions.display === "denied") {
-    return "denied";
-  }
+function normalizePermission(display: string): ReminderPermission {
+  if (display === "granted") return "granted";
+  if (display === "denied") return "denied";
+  return "prompt";
+}
 
-  // Request permission
-  const result = await LocalNotifications.requestPermissions();
-  return result.display === "granted" ? "granted" : "denied";
+export async function checkReminderPermission(): Promise<ReminderPermission> {
+  if (!Capacitor.isNativePlatform()) return "web";
+  const notifications = await localNotifications();
+  const result = await notifications.checkPermissions();
+  return normalizePermission(result.display);
+}
+
+export async function requestReminderPermission(): Promise<ReminderPermission> {
+  if (!Capacitor.isNativePlatform()) return "web";
+  const { withLockSuspended } = await import("@/lib/lock/service");
+  return withLockSuspended(async () => {
+    const notifications = await localNotifications();
+    const result = await notifications.requestPermissions();
+    return normalizePermission(result.display);
+  });
 }
 
 /**
  * Creates Android notification channel with private visibility.
  */
 async function createNotificationChannel(): Promise<void> {
-  // Capacitor 8.3.0+ automatically creates channels, but we configure visibility
-  // Use the channel API to set visibility to private (0) for child data privacy
-  try {
-    await LocalNotifications.createChannel({
-      id: NOTIFICATION_CHANNEL_ID,
-      name: NOTIFICATION_CHANNEL_NAME,
-      visibility: NOTIFICATION_CHANNEL_VISIBILITY_PRIVATE,
-      importance: 4, // IMPORTANCE_DEFAULT
-      sound: "default",
-      lights: true,
-      vibration: true,
-    });
-  } catch (error) {
-    console.warn("Failed to create notification channel:", error);
-    // Channel may already exist, continue
-  }
+  const notifications = await localNotifications();
+  await notifications.createChannel({
+    id: NOTIFICATION_CHANNEL_ID,
+    name: NOTIFICATION_CHANNEL_NAME,
+    visibility: NOTIFICATION_CHANNEL_VISIBILITY_PRIVATE,
+    importance: 4,
+    sound: "default",
+    lights: true,
+    vibration: true,
+  });
 }
 
 /**
  * Schedules a single notification.
  */
-async function scheduleNotification(reminder: PlannedReminder): Promise<boolean> {
-  try {
-    // Parse target date and time
-    const [year, month, day] = reminder.targetDate.split("-").map(Number);
-    const [hour, minute] = reminder.time.split(":").map(Number);
-
-    const scheduleDate = new Date(Date.UTC(year, month - 1, day, hour, minute));
-
-    // Build notification title and body
-    const title = buildNotificationTitle(reminder);
-    const body = buildNotificationBody(reminder);
-
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: reminder.id,
-          title,
-          body,
-          schedule: {
-            at: scheduleDate,
-            allowWhileIdle: true, // Inexact timing, allow during Doze
-          },
-          sound: "default",
-          smallIcon: "ic_stat_notification",
-          channelId: NOTIFICATION_CHANNEL_ID,
-          extra: {
-            childId: reminder.childId,
-            vaccineCodes: reminder.vaccineCodes.join(","),
-          },
-        },
-      ],
-    });
-
-    return true;
-  } catch (error) {
-    console.error("Failed to schedule notification:", error);
-    return false;
-  }
-}
-
-/**
- * Builds notification title.
- * Generic text by default; includes child name if settings allow.
- */
-function buildNotificationTitle(reminder: PlannedReminder): string {
-  if (reminder.vaccineCodes.length === 1) {
-    return `Mama na Mtoto: ${reminder.doseNames[0]} due`;
-  }
-  return "Mama na Mtoto: Vaccines due";
-}
-
-/**
- * Builds notification body.
- */
-function buildNotificationBody(reminder: PlannedReminder): string {
-  if (reminder.vaccineCodes.length === 1) {
-    const doseName = reminder.doseNames[0];
-    if (reminder.kind === "lead") {
-      return `${doseName} is coming up on ${reminder.targetDate}`;
-    }
-    if (reminder.kind === "nudge") {
-      return `${doseName} was due on ${reminder.targetDate}. Don't forget!`;
-    }
-    return `${doseName} is due today`;
-  }
-
-  // Multiple doses grouped
-  const names = reminder.doseNames.join(", ");
-  if (reminder.kind === "lead") {
-    return `Vaccines coming up on ${reminder.targetDate}: ${names}`;
-  }
-  if (reminder.kind === "nudge") {
-    return `Vaccines were due on ${reminder.targetDate}: ${names}`;
-  }
-  return `Vaccines due today: ${names}`;
+async function scheduleNotification(reminder: PlannedReminder): Promise<void> {
+  const notifications = await localNotifications();
+  const [year, month, day] = reminder.targetDate.split("-").map(Number);
+  const [hour, minute] = reminder.time.split(":").map(Number);
+  const scheduleDate = new Date(year, month - 1, day, hour, minute);
+  await notifications.schedule({
+    notifications: [
+      {
+        id: reminder.id,
+        title: reminder.title,
+        body: reminder.body,
+        schedule: { at: scheduleDate, allowWhileIdle: true },
+        isExactNotification: false,
+        sound: "default",
+        smallIcon: "ic_stat_notification",
+        channelId: NOTIFICATION_CHANNEL_ID,
+        extra: reminder.childId ? { childId: reminder.childId } : {},
+      },
+    ],
+  });
 }
 
 /**
@@ -308,15 +251,8 @@ export async function cancelAll(): Promise<void> {
     return;
   }
 
-  try {
-    // Get all pending and cancel them
-    const pending = await LocalNotifications.getPending();
-    if (pending.notifications.length > 0) {
-      await LocalNotifications.cancel({ notifications: pending.notifications });
-    }
-  } catch (error) {
-    console.error("Failed to cancel notifications:", error);
-  }
+  const notifications = await localNotifications();
+  await notifications.cancelAll();
 }
 
 /**
@@ -327,51 +263,57 @@ export async function getPendingSummary(): Promise<{ count: number; notification
     return { count: 0, notifications: [] };
   }
 
-  try {
-    const pending = await LocalNotifications.getPending();
-    return {
-      count: pending.notifications.length,
-      notifications: pending.notifications,
-    };
-  } catch (error) {
-    console.error("Failed to get pending notifications:", error);
-    return { count: 0, notifications: [] };
-  }
+  const pending = await getPendingNotifications();
+  return { count: pending.length, notifications: pending };
+}
+
+export async function getPendingNotifications(): Promise<PendingNotification[]> {
+  if (!Capacitor.isNativePlatform()) return [];
+  const notifications = await localNotifications();
+  return (await notifications.getPending()).notifications;
 }
 
 /**
  * Fires a test notification in 1 minute (for dev tools).
  */
-export async function fireTestReminder(): Promise<boolean> {
+export async function fireTestReminder(at = new Date(Date.now() + 60 * 1000)): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) {
     return false;
   }
 
-  try {
-    const testDate = new Date(Date.now() + 60 * 1000); // 1 minute from now
-
-    await LocalNotifications.schedule({
-      notifications: [
-        {
-          id: 999999, // Reserved test ID
-          title: "Mama na Mtoto: Test Reminder",
-          body: "This is a test notification from the vaccine engine.",
-          schedule: {
-            at: testDate,
-            allowWhileIdle: true,
-          },
-          sound: "default",
-          smallIcon: "ic_stat_notification",
-          channelId: NOTIFICATION_CHANNEL_ID,
-        },
-      ],
-    });
-
-    return true;
-  } catch (error) {
-    console.error("Failed to fire test reminder:", error);
-    return false;
-  }
+  if ((await checkReminderPermission()) !== "granted") return false;
+  const notifications = await localNotifications();
+  await notifications.schedule({
+    notifications: [
+      {
+        id: 999999,
+        title: "Mama na Mtoto",
+        body: "This is a test reminder.",
+        schedule: { at, allowWhileIdle: true },
+        isExactNotification: false,
+        sound: "default",
+        smallIcon: "ic_stat_notification",
+        channelId: NOTIFICATION_CHANNEL_ID,
+      },
+    ],
+  });
+  return true;
 }
+
+function localDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export const notificationPort: NotificationPort = {
+  checkPermission: checkReminderPermission,
+  requestPermission: requestReminderPermission,
+  syncReminders,
+  cancelAll,
+  getPending: getPendingNotifications,
+  fireTestReminder,
+};
 
 

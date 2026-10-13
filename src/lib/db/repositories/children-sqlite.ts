@@ -37,10 +37,12 @@ export class SqliteChildrenRepository implements ChildrenRepository {
     const now = new Date().toISOString();
     const child: Child = {
       ...data,
+      gestational_age_weeks: data.gestational_age_weeks ?? 40,
+      birth_weight_kg: data.birth_weight_kg ?? 0,
       malaria_vaccine_area: data.malaria_vaccine_area ?? "unknown",
       yellow_fever_area: data.yellow_fever_area ?? "unknown",
-      created_at: now,
-      updated_at: now,
+      created_at: data.created_at ?? now,
+      updated_at: data.updated_at ?? now,
     };
 
     await this.driver.run(

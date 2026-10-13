@@ -39,10 +39,10 @@ export class SqliteVisitsRepository implements VisitsRepository {
     return result.values.map((row) => this.rowToVisit(row, result.columns));
   }
 
-  async create(data: Omit<Visit, "created_at">): Promise<Visit> {
+  async create(data: Omit<Visit, "created_at"> & { created_at?: string }): Promise<Visit> {
     const visit: Visit = {
       ...data,
-      created_at: new Date().toISOString(),
+      created_at: data.created_at ?? new Date().toISOString(),
     };
 
     await this.driver.run(

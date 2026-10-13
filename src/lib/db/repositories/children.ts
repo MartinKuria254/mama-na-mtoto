@@ -6,8 +6,17 @@ import type { Child } from "../schema";
 
 export type CreateChildInput = Omit<
   Child,
-  "created_at" | "updated_at" | "malaria_vaccine_area" | "yellow_fever_area"
+  | "created_at"
+  | "updated_at"
+  | "malaria_vaccine_area"
+  | "yellow_fever_area"
+  | "birth_weight_kg"
+  | "gestational_age_weeks"
 > & {
+  birth_weight_kg?: number;
+  gestational_age_weeks?: number;
+  created_at?: string;
+  updated_at?: string;
   malaria_vaccine_area?: "yes" | "no" | "unknown";
   yellow_fever_area?: "yes" | "no" | "unknown";
 };
@@ -37,10 +46,12 @@ export class InMemoryChildrenRepository implements ChildrenRepository {
     const now = new Date().toISOString();
     const child: Child = {
       ...data,
+      gestational_age_weeks: data.gestational_age_weeks ?? 40,
+      birth_weight_kg: data.birth_weight_kg ?? 0,
       malaria_vaccine_area: data.malaria_vaccine_area ?? "unknown",
       yellow_fever_area: data.yellow_fever_area ?? "unknown",
-      created_at: now,
-      updated_at: now,
+      created_at: data.created_at ?? now,
+      updated_at: data.updated_at ?? now,
     };
     this.items.set(child.id, child);
     return child;

@@ -142,22 +142,24 @@ The reminder planner (`src/lib/reminders/planner.ts`) is a pure TypeScript funct
 
 ### 7.2 Planner Rules
 - **Actionable doses**: Only doses with status `upcoming`, `due`, or `overdue` receive reminders. Doses with status `administered`, `not_applicable`, `conditional`, or `window_closed` do not.
-- **Rolling window**: Only doses within `ROLLING_WINDOW_DAYS` (default 45) of the current date are planned.
+- **Rolling window**: Platform-specific window: `IOS_REMINDER_WINDOW_DAYS` (45 days) and `ANDROID_REMINDER_WINDOW_DAYS` (180 days).
 - **Lead reminder**: `REMINDER_LEAD_DAYS` (default 3) before the recommended date.
 - **On-date reminder**: On the recommended date itself.
 - **Overdue nudges**: For overdue doses, a nudge every `NUDGE_INTERVAL_DAYS` (default 7) up to `MAX_NUDGES` (default 2).
-- **Reminder time**: All reminders at `REMINDER_HOUR_LOCAL`:`REMINDER_MINUTE_LOCAL` (default 08:00), never in the past.
+- **Reminder time**: `notifyTime` defaults to `REMINDER_HOUR_LOCAL`:`REMINDER_MINUTE_LOCAL` (08:00 local); reminders already past for the current local day are omitted.
 - **Grouping**: Doses of the same child due the same day are grouped into ONE notification.
-- **Cap**: Total planned reminders capped at `MAX_PENDING` (default 60), nearest first. Dropped count is reported.
+- **Cap**: Total planned reminders are capped at 64 on iOS and 128 on Android, nearest first. When a dose is beyond the window or the cap drops a slot, one slot is reserved for a generic keep-alive at the end of the window. Dropped count is reported.
 - **Deterministic IDs**: 32-bit integer notification IDs derived from `childId + targetDate + kind + vaccineCode + nudgeIndex` using FNV-1a hash.
 
 ### 7.3 Planner Constants (UNREVIEWED ENGINEERING DEFAULT)
 All values in `src/lib/kepi/config.ts` marked "UNREVIEWED ENGINEERING DEFAULT" need clinician review:
 - `REMINDER_LEAD_DAYS = 3`: Days before recommended date to notify caregiver.
-- `ROLLING_WINDOW_DAYS = 45`: Planning horizon in days.
+- `IOS_REMINDER_WINDOW_DAYS = 45`: iOS planning horizon in days.
+- `ANDROID_REMINDER_WINDOW_DAYS = 180`: Android planning horizon in days.
 - `NUDGE_INTERVAL_DAYS = 7`: Days between overdue nudges.
 - `MAX_NUDGES = 2`: Maximum number of overdue nudges per dose.
-- `MAX_PENDING = 60`: Maximum total pending notifications.
+- `IOS_MAX_PENDING_NOTIFICATIONS = 64`: iOS pending notification cap.
+- `ANDROID_MAX_PENDING_NOTIFICATIONS = 128`: Android pending notification engineering cap. Android documentation does not publish a numeric per-app pending alarm quota; this cap is bounded but is not claimed to be below an undocumented limit.
 - `REMINDER_HOUR_LOCAL = 8`, `REMINDER_MINUTE_LOCAL = 0`: Local time for reminders.
 
 ---
@@ -168,7 +170,7 @@ All values in `src/lib/kepi/config.ts` marked "UNREVIEWED ENGINEERING DEFAULT" n
 The reminder scheduler (`src/lib/reminders/scheduler.ts`) is the ONLY file in the vaccine engine with Capacitor dependencies. It adapts the planner's pure output to the device's local notification system.
 
 ### 8.2 Scheduler Functions
-- `syncReminders(planned)`: Synchronizes planned reminders to the device. Requests permission, creates Android notification channel, cancels previous notifications, schedules new ones. Returns report with scheduled count, dropped count, and permission state.
+- `syncReminders(planned)`: Synchronizes planned reminders to the device. Checks permission without requesting it, creates the Android notification channel, cancels previous notifications, schedules new ones inexactly, and returns scheduled count, dropped count, and permission state. Permission requests happen only through the explained, user-triggered flow.
 - `cancelAll()`: Cancels all scheduled notifications from this app.
 - `getPendingSummary()`: Returns count and list of pending notifications.
 - `fireTestReminder()`: Fires a test notification in 1 minute (for dev tools).
@@ -181,22 +183,18 @@ The reminder scheduler (`src/lib/reminders/scheduler.ts`) is the ONLY file in th
 - Sound, lights, vibration: enabled
 
 ### 8.4 Capacitor API Usage
-- Uses `LocalNotifications.schedule()` with `at` (Date) and `allowWhileIdle: true` for inexact timing.
+- Uses `LocalNotifications.schedule()` with `at` (local `Date`), `allowWhileIdle: true`, and `isExactNotification: false` for inexact timing.
 - Does NOT use exact alarm permissions (`SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`) to avoid battery drain and Google Play policy restrictions.
-- Permission requested automatically on Android 13+ (POST_NOTIFICATIONS) as of Capacitor 8.3.0.
+- `POST_NOTIFICATIONS` is declared and checked on Android 13+. The permission is requested only after the caregiver explicitly accepts an explanation; synchronization never prompts.
 
 ### 8.5 When to Call syncReminders()
-Call `syncReminders()` on:
-- App launch
-- After any immunization record change
-- After any child record change
-- After settings change
+The ReminderCoordinator synchronizes after database readiness, on app resume/visibility, after observed child/visit/immunization/settings writes, after wipe, and through `requestResync(reason)`. Repository change events exclude reminder bookkeeping writes to prevent a resync loop.
 
 The function is idempotent and safe to call repeatedly.
 
 ### 8.6 Notification Text
-- Generic text by default: "Mama na Mtoto: A vaccine is due" (with "coming up" and "overdue" variants)
-- When `settings.show_child_name_in_notifications` is true, includes the child's name
+- Generic text by default (with "coming up" and "overdue" variants); no vaccine name or date is included.
+- When `settings.show_child_name_in_notifications` is true, the child's first name is added to the notification title only.
 - Swahili strings are marked "machine-drafted, needs native review"
 
 ---
@@ -229,10 +227,12 @@ The following engineering defaults are implemented and must be reviewed and sign
 || `DUE_SOON_DAYS` | `30 days` | `src/lib/kepi/config.ts` | Dashboard "due soon" horizon. Determines which upcoming doses are highlighted as coming soon. |
 || `REMIND_WHEN_PREVIOUS_UNRECORDED` | `true` | `src/lib/kepi/config.ts` | When true, later doses still get reminders if an earlier dose was never logged (caregiver may have forgotten to record it). |
 || `REMINDER_LEAD_DAYS` | `3 days` | `src/lib/kepi/config.ts` | Days before recommended date to schedule notification. Determines when caregiver sees reminder. |
-|| `ROLLING_WINDOW_DAYS` | `45 days` | `src/lib/kepi/config.ts` | Planning horizon for reminders. Only doses within this window are scheduled. |
+|| `IOS_REMINDER_WINDOW_DAYS` | `45 days` | `src/lib/kepi/config.ts` | iOS planning horizon. |
+|| `ANDROID_REMINDER_WINDOW_DAYS` | `180 days` | `src/lib/kepi/config.ts` | Android planning horizon. |
 || `NUDGE_INTERVAL_DAYS` | `7 days` | `src/lib/kepi/config.ts` | Days between overdue nudges. Frequency of reminders for overdue doses. |
 || `MAX_NUDGES` | `2` | `src/lib/kepi/config.ts` | Maximum number of overdue nudges per dose. Prevents excessive nagging. |
-|| `MAX_PENDING` | `60` | `src/lib/kepi/config.ts` | Cap on total pending notifications. Prevents notification spam. |
+|| `IOS_MAX_PENDING_NOTIFICATIONS` | `64` | `src/lib/kepi/config.ts` | iOS pending notification cap. |
+|| `ANDROID_MAX_PENDING_NOTIFICATIONS` | `128` | `src/lib/kepi/config.ts` | Bounded engineering cap; Android publishes no numeric per-app quota. |
 || `REMINDER_HOUR_LOCAL` | `8:00` | `src/lib/kepi/config.ts` | Local time for reminders. Determines when caregivers receive notifications. |
 || `CONTACT_3_4_INTERVAL_DAYS` | `28 days` | `src/lib/kepi/config.ts` | Contact 3 and 4 interval, derived from table text "4 weeks after...". |
 || `OPV_0_MAX_AGE_DAYS` | `14 days` | `src/data/kepi_schedule.json` | Maximum age for OPV birth dose. Per table: "within the first two weeks of life". |

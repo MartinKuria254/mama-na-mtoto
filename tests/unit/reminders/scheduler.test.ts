@@ -15,6 +15,8 @@ describe("Reminder Scheduler Integration", () => {
 
   it("persists planned reminders to the repository", async () => {
     const planned: PlannerOutput = {
+      truncated: false,
+      runwayEndAt: "2026-12-16",
       reminders: [
         {
           id: 101,

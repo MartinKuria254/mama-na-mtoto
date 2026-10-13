@@ -250,9 +250,10 @@ export default function DevVaccinesPage() {
 
   // Device actions
   const handleRequestPermission = async () => {
-    const result = await syncReminders({ reminders: [], droppedCount: 0 });
-    setDeviceResult(`Permission state: ${result.permissionState}`);
-    showToast(`Permission: ${result.permissionState}`);
+    setDeviceResult(
+      "Use the Reminders settings screen to review the permission explanation and allow notifications."
+    );
+    showToast("Open Reminders settings to allow notifications");
   };
 
   const handleApplyReminders = async () => {

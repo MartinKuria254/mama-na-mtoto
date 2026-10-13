@@ -43,9 +43,26 @@ Next.js App Router (static export), TypeScript strict, Capacitor Android, `@capa
 
 Use inexact local notifications. Do not add exact-alarm permissions.
 
+## Backup rules
+
+- Backups never include secrets (no encryption key, no PIN, no biometric data) or derived data (no reminders table, no computed vaccine statuses or scheduled dates).
+- Restore is validate-then-atomic-replace: validate the entire snapshot before touching the database; apply in one transaction; roll back fully on any failure.
+- Never log backup contents, passwords, names, dates, or measurements. Logs may contain counts, error types, and format versions only.
+- See `docs/BACKUP.md` for the file format, crypto parameters, restore rules, and the manual device checklist.
+
+## App lock rules
+
+- The lock record is stored isolated in private filesystem/secure storage; never in the SQLite database, settings table, or backups. Restore must leave it untouched.
+- No app content is rendered (not merely hidden with CSS) while locked.
+- Wrap all external-intent flows (backup export, restore file picker, calendar export, notification permissions) in `withLockSuspended`.
+- Never log PINs, hashes, salts, or attempts; logs may contain state names and error types only.
+
 ## Docs
 
 - `docs/ARCHITECTURE.md` — system shape
+- `docs/BACKUP.md` — backup/restore file format, crypto parameters, and device test checklist
 - `docs/DECISIONS.md` — choices and review flags
 - `docs/SETUP.md` — Android Studio / JDK / APK
 - `docs/GROWTH_ENGINE.md` — WHO growth engine and dev test page specifications
+- `docs/APP_LOCK.md` — app lock architecture, crypto parameters, throttling, and verification checklist
+
