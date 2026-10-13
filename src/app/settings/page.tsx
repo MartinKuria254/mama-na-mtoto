@@ -316,6 +316,27 @@ export default function SettingsPage() {
               />
             </div>
           </button>
+
+          {/* App Lock Link */}
+          <div className="pt-2">
+            <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <span className="text-sm font-bold text-zinc-900 dark:text-zinc-50 block">
+                  {t("lock.settings_title")}
+                </span>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {t("lock.subtitle")}
+                </p>
+              </div>
+              <Link
+                href="/settings/lock/"
+                id="settings-app-lock-link"
+                className="min-h-[44px] px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 font-bold text-xs flex items-center justify-center transition shrink-0"
+              >
+                Configure →
+              </Link>
+            </div>
+          </div>
         </section>
 
         {/* 3. DATA AND BACKUP SECTION */}
