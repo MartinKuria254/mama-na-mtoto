@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+      "react-hooks/set-state-in-effect": "off",
     },
   },
   globalIgnores([

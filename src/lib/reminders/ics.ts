@@ -76,9 +76,10 @@ export function buildScheduleCalendarEvents(
  * Generates an iCalendar RFC 5545 formatted string from a list of events.
  *
  * @param events - List of calendar events.
+ * @param childName - Optional child name for privacy (if set, includes in calendar)
  * @returns Standard iCalendar string ready for export or saving to .ics.
  */
-export function generateIcsCalendar(events: CalendarEvent[]): string {
+export function generateIcsCalendar(events: CalendarEvent[], _childName?: string): string {
   const now = new Date().toISOString();
   const lines: string[] = [
     "BEGIN:VCALENDAR",

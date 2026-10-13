@@ -33,10 +33,10 @@ export class SqliteRemindersRepository implements RemindersRepository {
     return result.values.map((row) => this.rowToReminder(row, result.columns));
   }
 
-  async create(data: Omit<Reminder, "created_at">): Promise<Reminder> {
+  async create(data: Omit<Reminder, "created_at"> & { created_at?: string }): Promise<Reminder> {
     const reminder: Reminder = {
       ...data,
-      created_at: new Date().toISOString(),
+      created_at: data.created_at ?? new Date().toISOString(),
     };
 
     await this.driver.run(

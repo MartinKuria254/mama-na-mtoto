@@ -9,7 +9,7 @@ import { ConstraintError } from "../driver";
 
 export interface ImmunizationsRepository {
   findByChildId(childId: string): Promise<Immunization[]>;
-  create(record: Omit<Immunization, "created_at">): Promise<Immunization>;
+  create(record: Omit<Immunization, "created_at"> & { created_at?: string }): Promise<Immunization>;
   delete(id: string): Promise<boolean>;
   deleteRecord(childId: string, vaccineCode: string, doseNumber: number): Promise<boolean>;
   clear(): Promise<void>;
@@ -24,7 +24,7 @@ export class InMemoryImmunizationsRepository implements ImmunizationsRepository 
       .sort((a, b) => new Date(a.date_administered).getTime() - new Date(b.date_administered).getTime());
   }
 
-  async create(data: Omit<Immunization, "created_at">): Promise<Immunization> {
+  async create(data: Omit<Immunization, "created_at"> & { created_at?: string }): Promise<Immunization> {
     // Check for duplicate dose (UNIQUE constraint emulation)
     const duplicate = Array.from(this.items.values()).find(
       (i) => i.child_id === data.child_id && i.vaccine_code === data.vaccine_code && i.dose_number === data.dose_number
@@ -35,7 +35,7 @@ export class InMemoryImmunizationsRepository implements ImmunizationsRepository 
 
     const item: Immunization = {
       ...data,
-      created_at: new Date().toISOString(),
+      created_at: data.created_at ?? new Date().toISOString(),
     };
     this.items.set(item.id, item);
     return item;

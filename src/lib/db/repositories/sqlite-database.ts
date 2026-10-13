@@ -6,7 +6,7 @@
  */
 
 import type { SqlDriver } from "../driver";
-import type { Database } from "./index";
+import type { Database, ImportSnapshot } from "./index";
 import { SqliteChildrenRepository } from "./children-sqlite";
 import { SqliteVisitsRepository } from "./visits-sqlite";
 import { SqliteIndicatorResultsRepository } from "./indicator-results-sqlite";
@@ -49,6 +49,45 @@ export class SqliteDatabase implements Database {
       await this.driver.run("DELETE FROM immunizations");
       await this.driver.run("DELETE FROM reminders");
       await this.driver.run("DELETE FROM settings");
+      await this.driver.commitTransaction();
+    } catch (error) {
+      await this.driver.rollbackTransaction();
+      throw error;
+    }
+  }
+
+  async importSnapshot(snapshot: ImportSnapshot): Promise<void> {
+    const existingSettings = await this.settings.getAll();
+    const preservedSettings = Object.fromEntries(
+      ["lock_enabled", "battery_guidance_seen", "last_backup_at", "backup_prompt_snoozed_until"]
+        .filter((key) => existingSettings[key] !== undefined)
+        .map((key) => [key, existingSettings[key]])
+    );
+
+    await this.driver.beginTransaction();
+    try {
+      await this.driver.run("DELETE FROM reminders");
+      await this.driver.run("DELETE FROM indicator_results");
+      await this.driver.run("DELETE FROM immunizations");
+      await this.driver.run("DELETE FROM visits");
+      await this.driver.run("DELETE FROM children");
+      await this.driver.run("DELETE FROM settings");
+
+      for (const child of snapshot.children) await this.children.create(child);
+      for (const visit of snapshot.visits) await this.visits.create(visit);
+      for (const result of snapshot.indicatorResults) {
+        await this.indicatorResults.createMany([result]);
+      }
+      for (const immunization of snapshot.immunizations) {
+        await this.immunizations.create(immunization);
+      }
+      for (const [key, value] of Object.entries(snapshot.settings)) {
+        if (BACKUP_SETTINGS_KEYS.has(key)) await this.settings.set(key, value);
+      }
+      for (const [key, value] of Object.entries(preservedSettings)) {
+        await this.settings.set(key, value);
+      }
+
       await this.driver.commitTransaction();
     } catch (error) {
       await this.driver.rollbackTransaction();
@@ -141,3 +180,9 @@ export class SqliteDatabase implements Database {
     };
   }
 }
+
+const BACKUP_SETTINGS_KEYS = new Set([
+  "language",
+  "show_child_name_in_notifications",
+  "reminders_enabled",
+]);

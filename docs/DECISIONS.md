@@ -232,3 +232,24 @@ The developer test page (`/dev/growth`) allows verification of calculation engin
 - Derived values (vaccine status, scheduled dates, due/overdue flags) are NEVER stored in SQLite. Compute at read-time from raw facts.
 - Never log row contents, names, dates of birth, or measurements. Logs may contain row counts, table names, and schema versions only.
 
+---
+
+## 17. Reminder Permissions, Inexact Alarms, and Settings Recovery
+
+### Capacitor Local Notifications behavior
+
+- The official Capacitor Local Notifications v8 documentation says `isExactNotification` defaults to `true` on `schedule()`, and the plugin manifest declares `SCHEDULE_EXACT_ALARM`. This conflicts with this app's no-exact-alarm requirement.
+- The app explicitly sets `isExactNotification: false` on every scheduled reminder, including the test reminder, and removes `android.permission.SCHEDULE_EXACT_ALARM` from the merged manifest with a manifest merger rule. No `USE_EXACT_ALARM` permission is added.
+- Android 13+ notification permission is checked and requested only after the caregiver sees the in-app explanation and chooses to continue. The adapter never requests permission as a side effect of synchronization.
+- Capacitor Local Notifications v8 includes `LocalNotificationRestoreReceiver`, listening for `LOCKED_BOOT_COMPLETED`, `BOOT_COMPLETED`, and `QUICKBOOT_POWERON`, with `RECEIVE_BOOT_COMPLETED`. Its implementation restores stored scheduled notifications after boot and moves overdue one-shot notifications to roughly 15 seconds after restore/unlock. This is plugin behavior, not a device-level guarantee; real-device verification is still required.
+
+### Settings launcher dependency
+
+- Added `@capawesome/capacitor-settings-launcher` v0.1.2 (MIT). The vendor documentation lists active support for Capacitor 8+ and `openNotificationSettings()` for Android/iOS; iOS requires version 16+ for that method. It is used only after an explicit caregiver action to recover a denied or revoked notification permission. It uses official platform settings APIs and does not require manifest changes.
+- `@capacitor/device` is an official Capacitor plugin and is used only to read the platform manufacturer for battery guidance.
+
+### Android timing limits
+
+- Android documentation recommends inexact alarms for work without a strict timing guarantee. Android 12+ can deliver an inexact alarm up to one hour after its requested time, with additional deferral under battery saver/Doze.
+- Capacitor documents that `allowWhileIdle` alarms can fire only once per 9 minutes per app while in Doze. Reminder timestamps are approximate and are not medical or clinic appointment guarantees.
+

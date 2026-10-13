@@ -34,21 +34,12 @@ export class ImmunizationService {
       throw new NotFoundError("Child not found");
     }
 
-    // Validation: date format
+    // Validation: date format only. Future / before-DOB / interval issues are warnings.
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateAdministered)) {
       throw new ConstraintError("Date administered must be in YYYY-MM-DD format");
     }
 
-    // Validation: date not in future
     const today = new Date().toISOString().split("T")[0];
-    if (dateAdministered > today) {
-      throw new ConstraintError("Date administered cannot be in the future");
-    }
-
-    // Validation: date not before birth
-    if (dateAdministered < child.date_of_birth) {
-      throw new ConstraintError("Date administered cannot be before date of birth");
-    }
 
     // Load existing immunizations for this child
     const existingRecords = await this.db.immunizations.findByChildId(childId);

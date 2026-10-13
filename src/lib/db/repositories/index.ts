@@ -13,6 +13,7 @@ import { ImmunizationsRepository, InMemoryImmunizationsRepository } from "./immu
 import { RemindersRepository, InMemoryRemindersRepository } from "./reminders";
 import { SettingsRepository, InMemorySettingsRepository } from "./settings";
 import { SqliteDatabase } from "./sqlite-database";
+import { observeDatabaseChanges } from "../repository-events";
 import type { SqlDriver } from "../driver";
 import type { Child, Visit, IndicatorResult, Immunization, Reminder, Setting } from "../schema";
 
@@ -37,6 +38,14 @@ export interface DatabaseSnapshot {
   settings: Setting[];
 }
 
+export interface ImportSnapshot {
+  children: Child[];
+  visits: Visit[];
+  indicatorResults: IndicatorResult[];
+  immunizations: Immunization[];
+  settings: Record<string, string>;
+}
+
 export interface Database {
   children: ChildrenRepository;
   visits: VisitsRepository;
@@ -47,6 +56,7 @@ export interface Database {
   close(): Promise<void>;
   wipeAll(): Promise<void>;
   getSnapshot(): Promise<DatabaseSnapshot>;
+  importSnapshot(snapshot: ImportSnapshot): Promise<void>;
 }
 
 export class InMemoryDatabase implements Database {
@@ -75,6 +85,58 @@ export class InMemoryDatabase implements Database {
     this.settings.clear();
   }
 
+  async importSnapshot(snapshot: ImportSnapshot): Promise<void> {
+    const previous = await this.getSnapshot();
+    const localSettings = await this.settings.getAll();
+    const preservedSettings = Object.fromEntries(
+      ["lock_enabled", "battery_guidance_seen", "last_backup_at", "backup_prompt_snoozed_until"]
+        .filter((key) => localSettings[key] !== undefined)
+        .map((key) => [key, localSettings[key]])
+    );
+
+    const replace = async (
+      data: ImportSnapshot,
+      deviceSettings: Record<string, string>,
+      reminderRows: Reminder[] = []
+    ) => {
+      this.children.clear();
+      this.visits.clear();
+      this.indicatorResults.clear();
+      this.immunizations._clearSync();
+      this.reminders._clearSync();
+      this.settings.clear();
+
+      for (const child of data.children) await this.children.create(child);
+      for (const visit of data.visits) await this.visits.create(visit);
+      for (const result of data.indicatorResults) {
+        await this.indicatorResults.createMany([result]);
+      }
+      for (const immunization of data.immunizations) {
+        await this.immunizations.create(immunization);
+      }
+      for (const reminder of reminderRows) await this.reminders.create(reminder);
+      for (const [key, value] of Object.entries(data.settings)) {
+        if (BACKUP_SETTINGS_KEYS.has(key)) await this.settings.set(key, value);
+      }
+      for (const [key, value] of Object.entries(deviceSettings)) {
+        await this.settings.set(key, value);
+      }
+    };
+
+    try {
+      await replace(snapshot, preservedSettings);
+    } catch (error) {
+      await replace({
+        children: previous.children,
+        visits: previous.visits,
+        indicatorResults: previous.indicatorResults,
+        immunizations: previous.immunizations,
+        settings: Object.fromEntries(previous.settings.map(({ key, value }) => [key, value])),
+      }, localSettings, previous.reminders);
+      throw error;
+    }
+  }
+
   async getSnapshot(): Promise<DatabaseSnapshot> {
     const settingsMap = await this.settings.getAll();
     return {
@@ -92,11 +154,17 @@ export class InMemoryDatabase implements Database {
   }
 }
 
+const BACKUP_SETTINGS_KEYS = new Set([
+  "language",
+  "show_child_name_in_notifications",
+  "reminders_enabled",
+]);
+
 /**
  * Creates an in-memory database for testing and browser development.
  */
 export function createInMemoryDatabase(): Database {
-  return new InMemoryDatabase();
+  return observeDatabaseChanges(new InMemoryDatabase());
 }
 
 /**
@@ -110,7 +178,7 @@ export async function createSqliteDatabase(driver: SqlDriver): Promise<Database>
     throw new Error("Driver is required for SQLite database");
   }
 
-  return new SqliteDatabase(driver);
+  return observeDatabaseChanges(new SqliteDatabase(driver));
 }
 
 // Global active database instance for client convenience

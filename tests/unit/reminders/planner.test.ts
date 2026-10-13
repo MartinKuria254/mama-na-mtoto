@@ -4,6 +4,7 @@
 
 import { describe, it, expect } from "vitest";
 import { planReminders } from "@/lib/reminders/planner";
+import { KEEP_ALIVE_BODY, KEEP_ALIVE_NOTIFICATION_ID } from "@/lib/reminders/planner";
 import { buildSchedule } from "@/lib/kepi/engine";
 import type { VaccineChild } from "@/lib/kepi/types";
 
@@ -260,27 +261,30 @@ describe("Reminder Planner", () => {
 
   it("generates nudge reminders for overdue doses", () => {
     const child = createTestChild({ date_of_birth: "2023-01-01" });
-    // OPV_1 due Feb 12, evaluating on Mar 10 (26 days overdue)
-    // Within 45-day window
-    const schedule = buildSchedule(child, [], "2023-03-10");
+    // OPV_1 due Feb 12, overdue begins after the 14-day grace period.
+    const schedule = buildSchedule(child, [], "2023-02-27");
     const schedules = new Map([[child.id, schedule]]);
 
     const input = {
       children: [child],
       schedules,
       settings: { show_child_name_in_notifications: false },
-      now: "2023-03-10",
+      now: "2023-02-27",
     };
 
-    const _result = planReminders(input);
+    const result = planReminders(input);
 
     // Check that overdue doses exist in the schedule
     const overdueDoses = schedule.filter((r) => r.status === "overdue");
     expect(overdueDoses.length).toBeGreaterThan(0);
 
-    // Note: Nudges are only generated if the nudge date is within the rolling window
-    // and not in the past. With 26 days overdue, first nudge at 7 days would be in the past.
-    // The test just verifies the logic exists; actual nudge generation depends on timing.
+    const opvNudges = result.reminders.filter(
+      (reminder) => reminder.kind === "nudge" && reminder.vaccineCodes.includes("OPV_1")
+    );
+    expect(opvNudges.map((reminder) => reminder.targetDate)).toEqual([
+      "2023-02-27",
+      "2023-03-06",
+    ]);
   });
 
   it("sorts reminders by target date (nearest first)", () => {
@@ -386,8 +390,121 @@ describe("Reminder Planner", () => {
 
     expect(planWithName.reminders.length).toBeGreaterThan(0);
     for (const reminder of planWithName.reminders) {
-      expect(reminder.title).toContain("Amani");
+      if (reminder.kind === "keep_alive") {
+        expect(reminder.title).not.toContain("Amani");
+        expect(reminder.body).toBe(KEEP_ALIVE_BODY);
+      } else {
+        expect(reminder.title).toContain("Amani");
+      }
     }
+  });
+
+  it("uses generic notification text by default", () => {
+    const child = createTestChild({
+      first_name: "SYNTHETIC_Name",
+      date_of_birth: "2026-10-13",
+    });
+    const schedule = buildSchedule(child, [], "2026-10-13");
+    const plan = planReminders({
+      children: [child],
+      schedules: new Map([[child.id, schedule]]),
+      settings: { show_child_name_in_notifications: false },
+      now: "2026-10-13",
+    });
+
+    expect(plan.reminders.length).toBeGreaterThan(0);
+    for (const reminder of plan.reminders) {
+      expect(reminder.title).not.toContain("SYNTHETIC_Name");
+      expect(reminder.body).not.toContain("SYNTHETIC_Name");
+      expect(reminder.body).not.toContain("2026-");
+      expect(reminder.body).not.toContain("BCG");
+    }
+  });
+
+  it("adds one generic, stable keep-alive only when the plan is truncated", () => {
+    const child = createTestChild({ date_of_birth: "2026-10-13" });
+    const schedule = buildSchedule(child, [], "2026-10-13");
+    const input = {
+      children: [child],
+      schedules: new Map([[child.id, schedule]]),
+      settings: { show_child_name_in_notifications: true },
+      now: "2026-10-13",
+      windowDaysOverride: 1,
+    };
+
+    const truncated = planReminders(input);
+    const keepAlives = truncated.reminders.filter((item) => item.kind === "keep_alive");
+    expect(truncated.truncated).toBe(true);
+    expect(keepAlives).toHaveLength(1);
+    expect(keepAlives[0].id).toBe(KEEP_ALIVE_NOTIFICATION_ID);
+    expect(keepAlives[0].body).toBe(KEEP_ALIVE_BODY);
+    expect(keepAlives[0].childId).toBe("");
+    expect(truncated.reminders.length).toBeLessThanOrEqual(64);
+
+    const samePlan = planReminders(input);
+    expect(samePlan.reminders.find((item) => item.kind === "keep_alive")?.id).toBe(
+      keepAlives[0].id
+    );
+
+    const complete = planReminders({ ...input, windowDaysOverride: 20000 });
+    expect(complete.truncated).toBe(false);
+    expect(complete.reminders.some((item) => item.kind === "keep_alive")).toBe(false);
+  });
+
+  it("reserves a keep-alive slot when the platform cap truncates the plan", () => {
+    const children = Array.from({ length: 40 }, (_, index) =>
+      createTestChild({ id: `SYNTHETIC-cap-child-${index}`, date_of_birth: "2026-10-13" })
+    );
+    const schedules = new Map(
+      children.map((child) => [child.id, buildSchedule(child, [], "2026-10-13")])
+    );
+    const result = planReminders({
+      children,
+      schedules,
+      settings: { show_child_name_in_notifications: false },
+      now: "2026-10-13",
+      platform: "android",
+      windowDaysOverride: 180,
+    });
+
+    expect(result.truncated).toBe(true);
+    expect(result.droppedCount).toBeGreaterThan(0);
+    expect(result.reminders.length).toBeLessThanOrEqual(128);
+    expect(result.reminders.filter((item) => item.kind === "keep_alive")).toHaveLength(1);
+    expect(result.reminders.at(-1)?.id).toBe(KEEP_ALIVE_NOTIFICATION_ID);
+  });
+
+  it("uses platform windows/caps and configurable local notify time", () => {
+    const child = createTestChild({ date_of_birth: "2026-10-13" });
+    const schedule = buildSchedule(child, [], "2026-10-13");
+    const shared = {
+      children: [child],
+      schedules: new Map([[child.id, schedule]]),
+      settings: { show_child_name_in_notifications: false },
+      now: "2026-10-13",
+      notifyTime: { hour: 9, minute: 17 },
+    };
+
+    const iosPlan = planReminders({ ...shared, platform: "ios" });
+    const androidPlan = planReminders({ ...shared, platform: "android" });
+    expect(iosPlan.runwayEndAt).toBe("2026-11-27");
+    expect(androidPlan.runwayEndAt).toBe("2027-04-11");
+    expect(iosPlan.reminders.every((item) => item.time === "09:17")).toBe(true);
+    expect(androidPlan.reminders.length).toBeLessThanOrEqual(128);
+  });
+
+  it("does not plan a reminder whose local delivery time has already passed today", () => {
+    const child = createTestChild({ date_of_birth: "2026-10-13" });
+    const schedule = buildSchedule(child, [], "2026-10-13");
+    const plan = planReminders({
+      children: [child],
+      schedules: new Map([[child.id, schedule]]),
+      settings: { show_child_name_in_notifications: false },
+      now: "2026-10-13",
+      currentTime: { hour: 9, minute: 0 },
+    });
+
+    expect(plan.reminders.every((item) => item.targetDate !== "2026-10-13")).toBe(true);
   });
 });
 

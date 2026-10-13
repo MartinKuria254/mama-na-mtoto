@@ -20,19 +20,33 @@
 
 import { addDays, diffDays } from "../utils/date";
 import {
+  ANDROID_MAX_PENDING_NOTIFICATIONS,
+  ANDROID_REMINDER_WINDOW_DAYS,
+  IOS_MAX_PENDING_NOTIFICATIONS,
+  IOS_REMINDER_WINDOW_DAYS,
   MAX_NUDGES,
-  MAX_PENDING,
   NUDGE_INTERVAL_DAYS,
+  OVERDUE_AFTER_DAYS,
   REMINDER_HOUR_LOCAL,
   REMINDER_LEAD_DAYS,
   REMINDER_MINUTE_LOCAL,
-  ROLLING_WINDOW_DAYS,
 } from "../kepi/config";
 import type { ScheduleResult } from "../kepi/schedule";
 import type { VaccineChild } from "../kepi/types";
 
 export interface ReminderSettings {
   show_child_name_in_notifications: boolean;
+  language?: "en" | "sw";
+}
+
+export interface NotifyTime {
+  hour: number;
+  minute: number;
+}
+
+export interface LocalClockTime {
+  hour: number;
+  minute: number;
 }
 
 export interface PlannerInput {
@@ -40,6 +54,11 @@ export interface PlannerInput {
   schedules: Map<string, ScheduleResult[]>; // childId -> schedule
   settings: ReminderSettings;
   now: string; // ISO date YYYY-MM-DD
+  platform?: "android" | "ios" | "web";
+  notifyTime?: NotifyTime;
+  currentTime?: LocalClockTime;
+  devNextReminderAt?: { date: string; time: NotifyTime };
+  windowDaysOverride?: number;
 }
 
 export interface PlannedReminder {
@@ -47,7 +66,7 @@ export interface PlannedReminder {
   childId: string;
   targetDate: string; // ISO date YYYY-MM-DD
   time: string; // HH:MM local time
-  kind: "lead" | "on_date" | "nudge";
+  kind: "lead" | "on_date" | "nudge" | "keep_alive";
   vaccineCodes: string[]; // Grouped doses for this date
   doseNames: string[]; // Display names for grouping
   title: string;
@@ -58,7 +77,18 @@ export interface PlannedReminder {
 export interface PlannerOutput {
   reminders: PlannedReminder[];
   droppedCount: number;
+  truncated: boolean;
+  runwayEndAt: string;
 }
+
+export const KEEP_ALIVE_NOTIFICATION_ID = generateNotificationId(
+  "mama-na-mtoto",
+  "runway",
+  "keep_alive",
+  "generic"
+);
+export const KEEP_ALIVE_BODY =
+  "Mama na Mtoto: open the app to keep your vaccine reminders up to date.";
 
 /**
  * Plans notifications for all children based on their vaccine schedules.
@@ -68,15 +98,62 @@ export interface PlannerOutput {
  */
 export function planReminders(input: PlannerInput): PlannerOutput {
   const { children, schedules, settings, now } = input;
+  const platform = input.platform ?? "ios";
+  const windowDays =
+    input.windowDaysOverride ??
+    (platform === "android" ? ANDROID_REMINDER_WINDOW_DAYS : IOS_REMINDER_WINDOW_DAYS);
+  const maxPending =
+    platform === "android"
+      ? ANDROID_MAX_PENDING_NOTIFICATIONS
+      : IOS_MAX_PENDING_NOTIFICATIONS;
+  const notifyTime = input.notifyTime ?? {
+    hour: REMINDER_HOUR_LOCAL,
+    minute: REMINDER_MINUTE_LOCAL,
+  };
+  const currentTime = input.currentTime;
 
   const allReminders: PlannedReminder[] = [];
+  let hasDosesBeyondWindow = false;
 
   for (const child of children) {
     const schedule = schedules.get(child.id);
     if (!schedule) continue;
 
-    const childReminders = planChildReminders(child, schedule, now, settings);
+    if (
+      schedule.some(
+        (dose) => isActionableDose(dose) && diffDays(now, dose.recommended_date) > windowDays
+      )
+    ) {
+      hasDosesBeyondWindow = true;
+    }
+
+    const childReminders = planChildReminders(
+      child,
+      schedule,
+      now,
+      settings,
+      notifyTime,
+      currentTime,
+      windowDays
+    );
     allReminders.push(...childReminders);
+  }
+
+  if (input.devNextReminderAt) {
+    const nextReminder = allReminders.find((item) => item.kind !== "keep_alive");
+    if (nextReminder) {
+      nextReminder.targetDate = input.devNextReminderAt.date;
+      nextReminder.time = formatTime(
+        input.devNextReminderAt.time.hour,
+        input.devNextReminderAt.time.minute
+      );
+      nextReminder.id = generateNotificationId(
+        nextReminder.childId,
+        nextReminder.targetDate,
+        nextReminder.kind,
+        nextReminder.vaccineCodes.join(",")
+      );
+    }
   }
 
   // Sort by target date (nearest first)
@@ -87,18 +164,39 @@ export function planReminders(input: PlannerInput): PlannerOutput {
     return a.id - b.id;
   });
 
-  // Cap at MAX_PENDING
-  const droppedCount = Math.max(0, allReminders.length - MAX_PENDING);
-  const cappedReminders = allReminders.slice(0, MAX_PENDING);
+  const capTruncated = allReminders.length > maxPending;
+  const truncated = hasDosesBeyondWindow || capTruncated;
+  const regularCapacity = truncated ? Math.max(0, maxPending - 1) : maxPending;
+  const droppedCount = Math.max(0, allReminders.length - regularCapacity);
+  const cappedReminders = allReminders.slice(0, regularCapacity);
 
-  // Mark dropped reminders
-  for (let i = MAX_PENDING; i < allReminders.length; i++) {
-    allReminders[i].dropped = true;
+  if (truncated) {
+    cappedReminders.push({
+      id: KEEP_ALIVE_NOTIFICATION_ID,
+      childId: "",
+      targetDate: addDays(now, windowDays),
+      time: formatTime(notifyTime.hour, notifyTime.minute),
+      kind: "keep_alive",
+      vaccineCodes: [],
+      doseNames: [],
+      title: "Mama na Mtoto",
+      body:
+        settings.language === "sw"
+          ? "Mama na Mtoto: Fungua programu ili vikumbusho vya chanjo viendelee kusasishwa."
+          : KEEP_ALIVE_BODY,
+    });
   }
+
+  cappedReminders.sort((a, b) => {
+    if (a.targetDate !== b.targetDate) return a.targetDate.localeCompare(b.targetDate);
+    return a.id - b.id;
+  });
 
   return {
     reminders: cappedReminders,
     droppedCount,
+    truncated,
+    runwayEndAt: addDays(now, windowDays),
   };
 }
 
@@ -109,12 +207,15 @@ function planChildReminders(
   child: VaccineChild,
   schedule: ScheduleResult[],
   now: string,
-  settings: ReminderSettings
+  settings: ReminderSettings,
+  notifyTime: NotifyTime,
+  currentTime: LocalClockTime | undefined,
+  windowDays: number
 ): PlannedReminder[] {
   const reminders: PlannedReminder[] = [];
 
   for (const dose of schedule) {
-    const doseReminders = planDoseReminders(child, dose, now);
+    const doseReminders = planDoseReminders(child, dose, now, notifyTime, currentTime, windowDays);
     reminders.push(...doseReminders);
   }
 
@@ -131,7 +232,10 @@ function planChildReminders(
 function planDoseReminders(
   child: VaccineChild,
   dose: ScheduleResult,
-  now: string
+  now: string,
+  notifyTime: NotifyTime,
+  currentTime: LocalClockTime | undefined,
+  windowDays: number
 ): PlannedReminder[] {
   const reminders: PlannedReminder[] = [];
 
@@ -140,21 +244,43 @@ function planDoseReminders(
     return reminders;
   }
 
-  const daysUntil = diffDays(now, dose.recommended_date);
-
-  // Skip if outside rolling window
-  if (daysUntil < 0 || daysUntil > ROLLING_WINDOW_DAYS) {
+  if (dose.status === "overdue") {
+    const overdueStartDate = addDays(dose.recommended_date, OVERDUE_AFTER_DAYS + 1);
+    for (let index = 0; index < MAX_NUDGES; index += 1) {
+      const nudgeDate = addDays(overdueStartDate, index * NUDGE_INTERVAL_DAYS);
+      const daysUntilNudge = diffDays(now, nudgeDate);
+      if (
+        daysUntilNudge >= 0 &&
+        daysUntilNudge <= windowDays &&
+        isReminderTimeInFuture(nudgeDate, now, notifyTime, currentTime)
+      ) {
+        reminders.push({
+          id: generateNotificationId(child.id, nudgeDate, "nudge", dose.dose.code, index + 1),
+          childId: child.id,
+          targetDate: nudgeDate,
+          time: formatTime(notifyTime.hour, notifyTime.minute),
+          kind: "nudge",
+          vaccineCodes: [dose.dose.code],
+          doseNames: [dose.dose.name],
+          title: "",
+          body: "",
+        });
+      }
+    }
     return reminders;
   }
 
+  const daysUntil = diffDays(now, dose.recommended_date);
+  if (daysUntil < 0 || daysUntil > windowDays) return reminders;
+
   // Lead reminder (3 days before recommended_date)
   const leadDate = addDays(dose.recommended_date, -REMINDER_LEAD_DAYS);
-  if (leadDate >= now) {
+  if (leadDate >= now && isReminderTimeInFuture(leadDate, now, notifyTime, currentTime)) {
     reminders.push({
       id: generateNotificationId(child.id, leadDate, "lead", dose.dose.code),
       childId: child.id,
       targetDate: leadDate,
-      time: formatTime(REMINDER_HOUR_LOCAL, REMINDER_MINUTE_LOCAL),
+      time: formatTime(notifyTime.hour, notifyTime.minute),
       kind: "lead",
       vaccineCodes: [dose.dose.code],
       doseNames: [dose.dose.name],
@@ -164,12 +290,15 @@ function planDoseReminders(
   }
 
   // On-date reminder
-  if (dose.recommended_date >= now) {
+  if (
+    dose.recommended_date >= now &&
+    isReminderTimeInFuture(dose.recommended_date, now, notifyTime, currentTime)
+  ) {
     reminders.push({
       id: generateNotificationId(child.id, dose.recommended_date, "on_date", dose.dose.code),
       childId: child.id,
       targetDate: dose.recommended_date,
-      time: formatTime(REMINDER_HOUR_LOCAL, REMINDER_MINUTE_LOCAL),
+      time: formatTime(notifyTime.hour, notifyTime.minute),
       kind: "on_date",
       vaccineCodes: [dose.dose.code],
       doseNames: [dose.dose.name],
@@ -178,83 +307,12 @@ function planDoseReminders(
     });
   }
 
-  // Overdue nudges
-  if (dose.status === "overdue") {
-    const daysOverdue = diffDays(dose.recommended_date, now);
-    const nudgeCount = Math.min(MAX_NUDGES, Math.floor(daysOverdue / NUDGE_INTERVAL_DAYS));
-
-    for (let i = 1; i <= nudgeCount; i++) {
-      const nudgeDate = addDays(dose.recommended_date, i * NUDGE_INTERVAL_DAYS);
-      if (nudgeDate >= now) {
-        reminders.push({
-          id: generateNotificationId(child.id, nudgeDate, "nudge", dose.dose.code, i),
-          childId: child.id,
-          targetDate: nudgeDate,
-          time: formatTime(REMINDER_HOUR_LOCAL, REMINDER_MINUTE_LOCAL),
-          kind: "nudge",
-          vaccineCodes: [dose.dose.code],
-          doseNames: [dose.dose.name],
-          title: "",
-          body: "",
-        });
-      }
-    }
-  }
-
   return reminders;
 }
 
 /**
  * Builds reminder title based on kind, number of vaccines, and optional child name.
  */
-function buildReminderTitle(
-  kind: "lead" | "on_date" | "nudge",
-  vaccineCount: number,
-  childName?: string
-): string {
-  if (childName) {
-    if (vaccineCount > 1) {
-      if (kind === "lead") return `Mama na Mtoto: ${childName} - vaccines coming up`;
-      if (kind === "nudge") return `Mama na Mtoto: ${childName} - vaccines overdue`;
-      return `Mama na Mtoto: ${childName} - vaccines due`;
-    }
-    if (kind === "lead") return `Mama na Mtoto: ${childName} - a vaccine is coming up`;
-    if (kind === "nudge") return `Mama na Mtoto: ${childName} - a vaccine is overdue`;
-    return `Mama na Mtoto: ${childName} - a vaccine is due`;
-  }
-
-  if (vaccineCount > 1) {
-    if (kind === "lead") return "Mama na Mtoto: vaccines are coming up";
-    if (kind === "nudge") return "Mama na Mtoto: vaccines are overdue";
-    return "Mama na Mtoto: vaccines are due";
-  }
-
-  if (kind === "lead") return "Mama na Mtoto: a vaccine is coming up";
-  if (kind === "nudge") return "Mama na Mtoto: a vaccine is overdue";
-  return "Mama na Mtoto: a vaccine is due";
-}
-
-/**
- * Builds reminder body based on kind, dose names, and target date.
- */
-function buildReminderBody(
-  kind: "lead" | "on_date" | "nudge",
-  doseNames: string[],
-  targetDate: string
-): string {
-  if (doseNames.length === 1) {
-    const doseName = doseNames[0];
-    if (kind === "lead") return `${doseName} is coming up on ${targetDate}`;
-    if (kind === "nudge") return `${doseName} was due on ${targetDate}. Don't forget!`;
-    return `${doseName} is due today`;
-  }
-
-  const names = doseNames.join(", ");
-  if (kind === "lead") return `Vaccines coming up on ${targetDate}: ${names}`;
-  if (kind === "nudge") return `Vaccines were due on ${targetDate}: ${names}`;
-  return `Vaccines due today: ${names}`;
-}
-
 /**
  * Groups reminders by child ID and target date.
  */
@@ -285,11 +343,22 @@ function groupRemindersByDate(
   const childName = settings.show_child_name_in_notifications ? child.first_name : undefined;
   for (const key of Object.keys(grouped)) {
     const item = grouped[key];
-    item.title = buildReminderTitle(item.kind, item.vaccineCodes.length, childName);
-    item.body = buildReminderBody(item.kind, item.doseNames, item.targetDate);
+    item.title = childName ? `${childName}: Mama na Mtoto` : "Mama na Mtoto";
+    item.body = reminderBody(item.kind, settings.language ?? "en");
   }
 
   return grouped;
+}
+
+function reminderBody(kind: PlannedReminder["kind"], language: "en" | "sw"): string {
+  if (language === "sw") {
+    if (kind === "lead") return "Chanjo inakaribia kutolewa.";
+    if (kind === "nudge") return "Chanjo inasubiri kutolewa.";
+    return "Chanjo inapaswa kutolewa leo.";
+  }
+  if (kind === "lead") return "A vaccine is coming up.";
+  if (kind === "nudge") return "A vaccine is overdue.";
+  return "A vaccine is due today.";
 }
 
 /**
@@ -336,4 +405,17 @@ function formatTime(hour: number, minute: number): string {
   const h = String(hour).padStart(2, "0");
   const m = String(minute).padStart(2, "0");
   return `${h}:${m}`;
+}
+
+function isReminderTimeInFuture(
+  targetDate: string,
+  today: string,
+  notifyTime: NotifyTime,
+  currentTime?: LocalClockTime
+): boolean {
+  if (targetDate > today || !currentTime) return true;
+  return (
+    notifyTime.hour > currentTime.hour ||
+    (notifyTime.hour === currentTime.hour && notifyTime.minute > currentTime.minute)
+  );
 }

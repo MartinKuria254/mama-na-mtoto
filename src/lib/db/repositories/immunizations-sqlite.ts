@@ -18,10 +18,10 @@ export class SqliteImmunizationsRepository implements ImmunizationsRepository {
     return result.values.map((row) => this.rowToImmunization(row, result.columns));
   }
 
-  async create(data: Omit<Immunization, "created_at">): Promise<Immunization> {
+  async create(data: Omit<Immunization, "created_at"> & { created_at?: string }): Promise<Immunization> {
     const immunization: Immunization = {
       ...data,
-      created_at: new Date().toISOString(),
+      created_at: data.created_at ?? new Date().toISOString(),
     };
 
     await this.driver.run(

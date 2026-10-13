@@ -7,7 +7,7 @@ import type { Reminder } from "../schema";
 export interface RemindersRepository {
   findByChildId(childId: string): Promise<Reminder[]>;
   findPending(horizonDate?: string): Promise<Reminder[]>;
-  create(reminder: Omit<Reminder, "created_at">): Promise<Reminder>;
+  create(reminder: Omit<Reminder, "created_at"> & { created_at?: string }): Promise<Reminder>;
   markAcknowledged(id: string): Promise<boolean>;
   delete(id: string): Promise<boolean>;
   replaceAll(entries: Omit<Reminder, "created_at">[]): Promise<Reminder[]>;
@@ -29,10 +29,10 @@ export class InMemoryRemindersRepository implements RemindersRepository {
       .sort((a, b) => new Date(a.target_date).getTime() - new Date(b.target_date).getTime());
   }
 
-  async create(data: Omit<Reminder, "created_at">): Promise<Reminder> {
+  async create(data: Omit<Reminder, "created_at"> & { created_at?: string }): Promise<Reminder> {
     const reminder: Reminder = {
       ...data,
-      created_at: new Date().toISOString(),
+      created_at: data.created_at ?? new Date().toISOString(),
     };
     this.items.set(reminder.id, reminder);
     return reminder;
