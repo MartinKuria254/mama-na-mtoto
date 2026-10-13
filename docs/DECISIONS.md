@@ -253,3 +253,16 @@ The developer test page (`/dev/growth`) allows verification of calculation engin
 - Android documentation recommends inexact alarms for work without a strict timing guarantee. Android 12+ can deliver an inexact alarm up to one hour after its requested time, with additional deferral under battery saver/Doze.
 - Capacitor documents that `allowWhileIdle` alarms can fire only once per 9 minutes per app while in Doze. Reminder timestamps are approximate and are not medical or clinic appointment guarantees.
 
+---
+
+## 18. Privacy Screen Plugin Selection
+
+### Selection: `@capacitor/privacy-screen` (v2.0.1)
+
+### Rationale
+1. **Official and Maintained**: Official plugin (`@capacitor/privacy-screen`) maintained by the Ionic / OutSystems core ecosystem with Capacitor 8.x compatibility (`peerDependencies: @capacitor/core >= 8.0.0`).
+2. **Recent-Apps and Screenshot Protection**: On Android, sets `FLAG_SECURE` on the window when lock is enabled. This conceals sensitive child health records in the OS multitasking/recent-apps carousel and prevents unauthorized screenshots on shared devices.
+3. **Dynamic State Management**: Activated dynamically via `PrivacyScreen.enable()` when the app lock is enabled, and deactivated via `PrivacyScreen.disable()` when app lock is turned off or after app reset.
+4. **Static Export Safe**: Imported dynamically and only on native Android platforms (`Capacitor.isNativePlatform()`), completely decoupling from Next.js static export builds (`output: 'export'`).
+
+
