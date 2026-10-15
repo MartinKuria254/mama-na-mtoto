@@ -12,9 +12,10 @@ import { formatChildAge } from "@/lib/utils/formatAge";
 
 export interface ChildHeaderProps {
   child: Child;
+  onShareReportClick?: () => void;
 }
 
-export function ChildHeader({ child }: ChildHeaderProps) {
+export function ChildHeader({ child, onShareReportClick }: ChildHeaderProps) {
   const { t, i18n } = useTranslation();
   const locale = (i18n.language === "sw" ? "sw" : "en") as "en" | "sw";
 
@@ -90,7 +91,18 @@ export function ChildHeader({ child }: ChildHeaderProps) {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3 self-start md:self-center">
+        <div className="flex items-center gap-3 self-start md:self-center flex-wrap">
+          {onShareReportClick && (
+            <button
+              type="button"
+              onClick={onShareReportClick}
+              id="child-detail-share-report-button"
+              className="h-10 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors shadow-sm"
+            >
+              <span>📄</span>
+              <span>{t("report.share_button")}</span>
+            </button>
+          )}
           <Link
             href={`/children/edit?id=${child.id}`}
             id="child-detail-edit-button"

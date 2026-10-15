@@ -445,8 +445,25 @@
     "auto_lock_label": "Funga kiotomatiki unapotoka kwenye programu",
     "auto_lock_immediately": "Mara moja",
     "auto_lock_30s": "Baada ya sekunde 30",
-    "auto_lock_5m": "Baada ya dakika 5",
     "privacy_note_title": "Kile kifuli hiki kinafanya na kisichofanya",
     "privacy_note_body": "Kifuli hiki huzuia watu wengine kufungua rekodi zako wanapotumia simu yako. Hakiongezi usimbaji fiche wa ziada na hakilindi dhidi ya mtu mwenye ujuzi wa kiteknolojia anayefikia mfumo wa ndani."
+  },
+  "report": {
+    "share_button": "Shiriki ripoti",
+    "modal_title": "Shiriki Ripoti ya Afya ya Mtoto",
+    "modal_subtitle": "Pakua muhtasari wa MOH 216 unaoweza kuchapishwa ili kushiriki na wahudumu wa afya au kwenye WhatsApp. (machine-drafted, needs native review)",
+    "include_name": "Jumuisha jina la mtoto",
+    "include_name_hint": "Zima ili kushiriki ripoti bila kumtambulisha mtoto wako. (machine-drafted, needs native review)",
+    "language": "Lugha ya ripoti",
+    "lang_en": "Kiingereza (English)",
+    "lang_sw": "Kiswahili",
+    "privacy_note_title": "Ilani ya Faragha",
+    "privacy_note": "Ripoti hii ina historia kamili ya afya ya mtoto wako. Mtu yeyote utakayemtumia (kwa mfano kwenye WhatsApp au barua pepe) ataweza kuisoma. Zima jina la mtoto hapo juu ili kushiriki bila kumtambulisha. (machine-drafted, needs native review)",
+    "generate_button": "Tengeneza na Ushiriki PDF",
+    "generating": "Inatengeneza ripoti...",
+    "failed": "Imeshindwa kutengeneza ripoti. Tafadhali jaribu tena. (machine-drafted, needs native review)",
+    "retry": "Jaribu tena",
+    "cancel": "Ghairi",
+    "success": "Ripoti imetolewa kwa mafanikio"
   }
 }

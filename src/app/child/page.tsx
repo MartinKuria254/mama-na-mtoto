@@ -19,7 +19,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import "@/i18n";
 import { useRepositories } from "@/lib/db/context";
-import type { Child, Visit, IndicatorResult } from "@/lib/db/schema";
+import type { Child, Visit, IndicatorResult, Immunization } from "@/lib/db/schema";
 import { persistLocale } from "@/lib/onboarding/store";
 import { setReminderLanguage } from "@/lib/reminders/settings";
 import {
@@ -37,6 +37,7 @@ import { GrowthChart } from "@/components/growth/GrowthChart";
 import { NextVaccinesCard } from "@/components/child/NextVaccinesCard";
 import { RecordVisitModal } from "@/components/child/RecordVisitModal";
 import { RecordVaccineModal } from "@/components/child/RecordVaccineModal";
+import { ShareReportModal } from "@/components/child/ShareReportModal";
 
 function ChildDetailContent() {
   const _router = useRouter();
@@ -49,6 +50,7 @@ function ChildDetailContent() {
   const [child, setChild] = useState<Child | null>(null);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [indicatorResults, setIndicatorResults] = useState<IndicatorResult[]>([]);
+  const [immunizations, setImmunizations] = useState<Immunization[]>([]);
 
   const [growthSummary, setGrowthSummary] = useState<LatestGrowthSummary | null>(null);
   const [trendAlert, setTrendAlert] = useState<TrendAlertResult>({
@@ -65,6 +67,7 @@ function ChildDetailContent() {
   // Modal states
   const [isVisitModalOpen, setIsVisitModalOpen] = useState(false);
   const [isVaccineModalOpen, setIsVaccineModalOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [selectedVaccineCode, setSelectedVaccineCode] = useState<string | null>(null);
   const [selectedVaccineDoseNumber, setSelectedVaccineDoseNumber] = useState<number | null>(null);
 
@@ -109,6 +112,7 @@ function ChildDetailContent() {
 
       // Compute KEPI schedule & next vaccines due
       const childImmunizations = await repositories.immunizations.findByChildId(childId);
+      setImmunizations(childImmunizations);
       const vaccineResult = getNextVaccinesSummary(
         foundChild,
         childImmunizations
@@ -250,7 +254,10 @@ function ChildDetailContent() {
         {!isLoading && child && (
           <div className="space-y-6 animate-fade-in">
             {/* 1. Demographic & Profile Header */}
-            <ChildHeader child={child} />
+            <ChildHeader
+              child={child}
+              onShareReportClick={() => setIsShareModalOpen(true)}
+            />
 
             {/* 2. Longitudinal Growth Trend Alert (if applicable or healthy status) */}
             <TrendAlertCard
@@ -314,6 +321,21 @@ function ChildDetailContent() {
             showToast(t("child_detail.save_vaccine_success"));
             loadChildData();
           }}
+        />
+      )}
+
+      {/* Share Report Modal */}
+      {child && (
+        <ShareReportModal
+          bundle={{
+            child,
+            visits,
+            indicatorResults,
+            immunizations,
+          }}
+          isOpen={isShareModalOpen}
+          onClose={() => setIsShareModalOpen(false)}
+          onSuccess={(msg) => showToast(msg)}
         />
       )}
     </div>

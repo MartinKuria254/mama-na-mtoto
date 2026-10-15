@@ -442,8 +442,25 @@
     "auto_lock_label": "Auto-lock when leaving app",
     "auto_lock_immediately": "Immediately",
     "auto_lock_30s": "After 30 seconds",
-    "auto_lock_5m": "After 5 minutes",
     "privacy_note_title": "What this lock does & does not do",
     "privacy_note_body": "This screen lock stops casual access when sharing your phone with family or friends. It does NOT add extra encryption to the database, and does not protect against someone with technical root access."
+  },
+  "report": {
+    "share_button": "Share report",
+    "modal_title": "Share Child Health Report",
+    "modal_subtitle": "Export a printable MOH 216 summary to share with healthcare workers or on WhatsApp.",
+    "include_name": "Include child's name",
+    "include_name_hint": "Turn off to share the report without identifying your child.",
+    "language": "Report language",
+    "lang_en": "English",
+    "lang_sw": "Kiswahili",
+    "privacy_note_title": "Privacy Notice",
+    "privacy_note": "This report contains your child's complete health history. Anyone you send it to (e.g., on WhatsApp or email) will be able to read it. Turn off the child's name above to share without identifying them.",
+    "generate_button": "Generate & Share PDF",
+    "generating": "Generating report...",
+    "failed": "Failed to generate report. Please try again.",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "success": "Report exported successfully"
   }
 }

@@ -57,6 +57,12 @@ Use inexact local notifications. Do not add exact-alarm permissions.
 - Wrap all external-intent flows (backup export, restore file picker, calendar export, notification permissions) in `withLockSuspended`.
 - Never log PINs, hashes, salts, or attempts; logs may contain state names and error types only.
 
+## PDF report rules
+
+- Report text goes through the sanitizer (`sanitizePdfText`) for WinAnsi font compatibility.
+- Charts are vector drawings using jsPDF primitives; never DOM screenshots or html2canvas.
+- The exported filename never contains personal data; always generic (`mama-na-mtoto-report-YYYY-MM-DD.pdf`).
+
 ## Docs
 
 - `docs/ARCHITECTURE.md` — system shape
@@ -65,4 +71,6 @@ Use inexact local notifications. Do not add exact-alarm permissions.
 - `docs/SETUP.md` — Android Studio / JDK / APK
 - `docs/GROWTH_ENGINE.md` — WHO growth engine and dev test page specifications
 - `docs/APP_LOCK.md` — app lock architecture, crypto parameters, throttling, and verification checklist
+- `docs/PDF_REPORT.md` — PDF child health report specification, layout rules, and verification checklist
+
 
