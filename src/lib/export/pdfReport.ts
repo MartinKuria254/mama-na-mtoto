@@ -114,11 +114,7 @@ function drawLatestSummary(ctx: PdfContext, model: ReportModel): void {
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(PDF_FONT_SIZE_TABLE + 1);
-  doc.text(
-    `Visit Date: ${s.visitDate} (Age: ${s.ageDisplay})`,
-    MARGIN_MM,
-    ctx.y
-  );
+  doc.text(`Visit Date: ${s.visitDate} (Age: ${s.ageDisplay})`, MARGIN_MM, ctx.y);
   ctx.y += 5;
 
   // Draw measurements table box
@@ -584,7 +580,12 @@ function drawVaccinesSection(ctx: PdfContext, model: ReportModel): void {
         doc.setFontSize(PDF_FONT_SIZE_TABLE);
       }
 
-      if (dose.status === "Due Now" || dose.status === "Overdue" || dose.status === "Inastahili Sasa" || dose.status === "Imechelewa") {
+      if (
+        dose.status === "Due Now" ||
+        dose.status === "Overdue" ||
+        dose.status === "Inastahili Sasa" ||
+        dose.status === "Imechelewa"
+      ) {
         doc.setFont("helvetica", "bold");
       }
 
@@ -626,16 +627,49 @@ function drawFooters(doc: PdfDocument, model: ReportModel): void {
     doc.setTextColor(90, 90, 90);
 
     // Disclaimer left (wrapped)
-    const disclaimerLines = doc.splitTextToSize(
-      model.footer.disclaimer,
-      CONTENT_WIDTH_MM - 30
-    );
+    const disclaimerLines = doc.splitTextToSize(model.footer.disclaimer, CONTENT_WIDTH_MM - 30);
     doc.text(disclaimerLines, MARGIN_MM, 286.5);
 
     // Page number right
     const pageStr = model.footer.pageText(p, totalPages);
     doc.text(pageStr, MARGIN_MM + CONTENT_WIDTH_MM - 15, 286.5);
   }
+}
+
+function drawDevelopmentSection(ctx: PdfContext, model: ReportModel): void {
+  const section = model.development;
+  if (!section) return;
+  checkPageBreak(
+    ctx,
+    18 +
+      section.checkpointSummaries.length * 4.5 +
+      section.lostSkillSummaries.length * 4.5 +
+      section.currentNoticed.length * 5 +
+      6
+  );
+  ctx.doc.setFont("helvetica", "bold");
+  ctx.doc.setFontSize(PDF_FONT_SIZE_SECTION);
+  ctx.doc.text(section.title, MARGIN_MM, ctx.y);
+  ctx.y += 5;
+  ctx.doc.setFont("helvetica", "normal");
+  ctx.doc.setFontSize(PDF_FONT_SIZE_TABLE);
+  for (const summary of section.checkpointSummaries) {
+    ctx.doc.text(summary, MARGIN_MM, ctx.y);
+    ctx.y += 4.5;
+  }
+  for (const summary of section.lostSkillSummaries) {
+    ctx.doc.text(summary, MARGIN_MM, ctx.y);
+    ctx.y += 4.5;
+  }
+  for (const item of section.currentNoticed) {
+    const lines = ctx.doc.splitTextToSize(`• ${item}`, CONTENT_WIDTH_MM);
+    ctx.doc.text(lines, MARGIN_MM, ctx.y);
+    ctx.y += lines.length * 4.5;
+  }
+  ctx.doc.setFont("helvetica", "italic");
+  ctx.doc.text(section.note, MARGIN_MM, ctx.y);
+  ctx.y += 6;
+  ctx.doc.setFont("helvetica", "normal");
 }
 
 /**
@@ -671,6 +705,9 @@ export async function generateReportPdf(model: ReportModel): Promise<Uint8Array>
 
   // 5. Vaccines section
   drawVaccinesSection(ctx, model);
+
+  // 6. Development summary
+  drawDevelopmentSection(ctx, model);
 
   // 6. Multi-page footers
   drawFooters(doc, model);

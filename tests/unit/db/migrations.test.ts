@@ -31,6 +31,8 @@ describe("Migration Runner", () => {
     expect(tableNames).toContain("reminders");
     expect(tableNames).toContain("settings");
     expect(tableNames).toContain("schema_migrations");
+    expect(tableNames).toContain("milestone_observations");
+    expect(tableNames).toContain("milestone_checkpoints");
   });
 
   it("records applied migrations in schema_migrations table", async () => {
@@ -38,11 +40,12 @@ describe("Migration Runner", () => {
 
     const result = await driver.query("SELECT version, name FROM schema_migrations ORDER BY version");
 
-    expect(result.values.length).toBe(4);
+    expect(result.values.length).toBe(5);
     expect(result.values[0]).toEqual([1, "001_initial_schema"]);
     expect(result.values[1]).toEqual([2, "002_add_vaccine_area_flags"]);
     expect(result.values[2]).toEqual([3, "003_schema_migrations"]);
     expect(result.values[3]).toEqual([4, "004_add_immunizations_unique_constraint"]);
+    expect(result.values[4]).toEqual([5, "005_development_milestones"]);
   });
 
   it("is idempotent - second run is no-op", async () => {
@@ -76,8 +79,8 @@ describe("Migration Runner", () => {
     // Create a migration that will fail
     const badMigrations = [
       {
-        id: 5,
-        name: "005_bad_migration",
+        id: 6,
+        name: "006_bad_migration",
         sql: "CREATE TABLE bad_table (id INTEGER PRIMARY KEY); INSERT INTO nonexistent_table VALUES (1);",
       },
     ];
@@ -86,7 +89,7 @@ describe("Migration Runner", () => {
     MIGRATIONS.push(badMigrations[0]);
 
     try {
-      await expect(runMigrations(driver, 5)).rejects.toThrow(MigrationError);
+      await expect(runMigrations(driver, 6)).rejects.toThrow(MigrationError);
 
       // Check that the bad table was not created (transaction rolled back)
       const tables = await driver.query(
@@ -96,7 +99,7 @@ describe("Migration Runner", () => {
 
       // Check that schema_migrations was not updated for the failed migration
       const result = await driver.query("SELECT MAX(version) as max_version FROM schema_migrations");
-      expect(result.values[0][0]).toBeLessThan(5);
+      expect(result.values[0][0]).toBeLessThan(6);
     } finally {
       // Remove bad migration
       MIGRATIONS.pop();

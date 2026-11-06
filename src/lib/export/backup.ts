@@ -1,9 +1,10 @@
 import { Capacitor } from "@capacitor/core";
 import packageJson from "../../../package.json";
 import type { Database, ImportSnapshot } from "../db/repositories";
-import type { Child, Immunization, IndicatorResult, Visit } from "../db/schema";
+import type { Child, Immunization, IndicatorResult, Visit, MilestoneObservation, MilestoneCheckpointFlag } from "../db/schema";
 import { MIGRATIONS } from "../db/migrations";
 import { recordBackupHandedToShareSheet } from "./backupPrompt";
+import { localDateString } from "../db/repositories/milestones";
 
 export const BACKUP_FORMAT = "mama-na-mtoto-backup";
 export const BACKUP_FORMAT_VERSION = 1;
@@ -27,6 +28,8 @@ export interface BackupData {
   visits: Visit[];
   indicator_results: IndicatorResult[];
   immunizations: Immunization[];
+  milestone_observations: MilestoneObservation[];
+  milestone_checkpoints: MilestoneCheckpointFlag[];
   settings: Record<string, string>;
 }
 
@@ -153,6 +156,8 @@ export async function collectBackupData(database: Database): Promise<BackupData>
       facility_name: record.facility_name ?? null,
       notes: record.notes ?? null,
     })),
+    milestone_observations: snapshot.milestoneObservations,
+    milestone_checkpoints: snapshot.milestoneCheckpoints,
     settings,
   };
 }
@@ -255,6 +260,8 @@ export function validateBackupData(value: unknown, createdAt: string): ImportSna
   const visitRows = arrayOfRecords(value.visits);
   const indicatorRows = arrayOfRecords(value.indicator_results);
   const immunizationRows = arrayOfRecords(value.immunizations);
+  const milestoneRows = value.milestone_observations === undefined ? [] : arrayOfRecords(value.milestone_observations);
+  const checkpointRows = value.milestone_checkpoints === undefined ? [] : arrayOfRecords(value.milestone_checkpoints);
   if (!isRecord(value.settings)) invalidContent();
 
   const children: Child[] = childRows.map((row) => {
@@ -285,6 +292,30 @@ export function validateBackupData(value: unknown, createdAt: string): ImportSna
   });
   uniqueIds(children);
   const childIds = new Set(children.map((child) => child.id));
+
+  const milestone_observations: MilestoneObservation[] = milestoneRows.map((row) => {
+    if (!childIds.has(String(row.child_id)) || typeof row.milestone_code !== "string" || !/^M(?:02|04|06|09|12|15|18|24|30|36|48|60)_(?:SOC|LAN|COG|MOV)_\d{2}$/.test(row.milestone_code)) invalidContent();
+    if (!["yes", "not_yet", "not_sure"].includes(String(row.answer))) invalidContent();
+    const observed_date = row.observed_date === null || row.observed_date === undefined ? null : row.observed_date;
+    if (observed_date !== null && (!validDate(observed_date) || observed_date > localDateString() || observed_date < children.find((child) => child.id === row.child_id)!.date_of_birth)) invalidContent();
+    const note = stringOrNull(row.note);
+    if (note !== null && note.length > 280) invalidContent();
+    const updated_at = row.updated_at === undefined ? createdAt : requiredString(row.updated_at);
+    if (!validTimestamp(updated_at)) invalidContent();
+    return { id: row.id === undefined ? crypto.randomUUID() : requiredString(row.id), child_id: String(row.child_id), milestone_code: row.milestone_code, answer: row.answer as MilestoneObservation["answer"], observed_date, note, updated_at };
+  });
+  uniqueIds(milestone_observations);
+  const milestoneKeys = new Set<string>();
+  for (const row of milestone_observations) { const key = `${row.child_id}:${row.milestone_code}`; if (milestoneKeys.has(key)) invalidContent(); milestoneKeys.add(key); }
+  const checkpointMonths = [2, 4, 6, 9, 12, 15, 18, 24, 30, 36, 48, 60];
+  const milestone_checkpoints: MilestoneCheckpointFlag[] = checkpointRows.map((row) => {
+    if (!childIds.has(String(row.child_id)) || !checkpointMonths.includes(Number(row.checkpoint_months)) || typeof row.lost_skill !== "boolean") invalidContent();
+    const updated_at = row.updated_at === undefined ? createdAt : requiredString(row.updated_at);
+    if (!validTimestamp(updated_at)) invalidContent();
+    return { child_id: String(row.child_id), checkpoint_months: Number(row.checkpoint_months), lost_skill: row.lost_skill, updated_at };
+  });
+  const checkpointKeys = new Set<string>();
+  for (const row of milestone_checkpoints) { const key = `${row.child_id}:${row.checkpoint_months}`; if (checkpointKeys.has(key)) invalidContent(); checkpointKeys.add(key); }
 
   const visits: Visit[] = visitRows.map((row) => {
     const id = requiredString(row.id);
@@ -372,7 +403,7 @@ export function validateBackupData(value: unknown, createdAt: string): ImportSna
     if (key !== "language" && settingValue !== "true" && settingValue !== "false") invalidContent();
     settings[key] = settingValue;
   }
-  return { children, visits, indicatorResults: indicator_results, immunizations, settings };
+  return { children, visits, indicatorResults: indicator_results, immunizations, milestoneObservations: milestone_observations, milestoneCheckpoints: milestone_checkpoints, settings };
 }
 
 export async function decodeBackupText(

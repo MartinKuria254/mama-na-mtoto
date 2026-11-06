@@ -79,6 +79,27 @@ export interface Reminder {
   created_at: string; // ISO timestamp
 }
 
+export type MilestoneAnswer = "yes" | "not_yet" | "not_sure";
+
+export type DevelopmentArea = "SOC" | "LAN" | "COG" | "MOV";
+
+export interface MilestoneObservation {
+  id: string;
+  child_id: string;
+  milestone_code: string;
+  answer: MilestoneAnswer;
+  observed_date: string | null;
+  note: string | null;
+  updated_at: string;
+}
+
+export interface MilestoneCheckpointFlag {
+  child_id: string;
+  checkpoint_months: number;
+  lost_skill: boolean;
+  updated_at: string;
+}
+
 export interface Setting {
   key: string; // Primary key
   value: string; // JSON encoded or string value

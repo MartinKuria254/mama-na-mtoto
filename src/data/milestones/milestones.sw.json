@@ -1,0 +1,638 @@
+{
+  "M02_SOC_01": {
+    "text_sw": "hutulia unapozungumza naye au unapomchukua",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_SOC_02": {
+    "text_sw": "hutazama uso wako",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_SOC_03": {
+    "text_sw": "huonekana kufurahi kukuona",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_SOC_04": {
+    "text_sw": "hutabasamu unapomtabasamia au kuzungumza naye",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_LAN_01": {
+    "text_sw": "hutoa sauti nyingine mbali na kulia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_LAN_02": {
+    "text_sw": "huitikia sauti kubwa",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_COG_01": {
+    "text_sw": "hufuata kwa macho unapopita",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_COG_02": {
+    "text_sw": "huchunguza kifaa cha kuchezea kwa sekunde chache",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_MOV_01": {
+    "text_sw": "huinua kichwa wakati wa kulalia tumbo",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_MOV_02": {
+    "text_sw": "husogeza mikono yote miwili na miguu yote miwili",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M02_MOV_03": {
+    "text_sw": "hufungua viganja kwa muda mfupi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_SOC_01": {
+    "text_sw": "hutabasamu mwenyewe ili akuvutie",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_SOC_02": {
+    "text_sw": "hucheka kidogo unapojaribu kumchekesha",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_SOC_03": {
+    "text_sw": "hutazama, husogea au hutoa sauti ili uendelee kumwangalia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_LAN_01": {
+    "text_sw": "hutoa sauti za “uuu” na “aaa”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_LAN_02": {
+    "text_sw": "hujibu kwa sauti unapozungumza naye",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_LAN_03": {
+    "text_sw": "huelekea upande wa sauti yako",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_COG_01": {
+    "text_sw": "hufungua mdomo anapoona titi au chupa akiwa na njaa",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_COG_02": {
+    "text_sw": "hutazama mikono yake kwa shauku",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_MOV_01": {
+    "text_sw": "hudumisha kichwa kikiwa thabiti unapombeba",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_MOV_02": {
+    "text_sw": "hushika kifaa cha kuchezea unachoweka mkononi mwake",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_MOV_03": {
+    "text_sw": "hupiga vitu vya kuchezea kwa mkono",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_MOV_04": {
+    "text_sw": "hupeleka mikono mdomoni",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M04_MOV_05": {
+    "text_sw": "hujisukuma juu kwa viwiko au mikono ya mbele akiwa amelala kifudifudi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_SOC_01": {
+    "text_sw": "hutambua watu anaowazoea",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_SOC_02": {
+    "text_sw": "hupenda kujitazama kwenye kioo",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_SOC_03": {
+    "text_sw": "hucheka",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_LAN_01": {
+    "text_sw": "hubadilishana zamu za kutoa sauti nawe",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_LAN_02": {
+    "text_sw": "hupuliza mate kwa midomo",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_LAN_03": {
+    "text_sw": "hupiga milio ya furaha",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_COG_01": {
+    "text_sw": "huweka vitu mdomoni ili kuvichunguza",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_COG_02": {
+    "text_sw": "hufikia kifaa cha kuchezea anachokitaka",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_COG_03": {
+    "text_sw": "hufunga midomo kuonyesha hataki chakula zaidi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_MOV_01": {
+    "text_sw": "hujiviringisha kutoka tumbo kwenda mgongoni",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_MOV_02": {
+    "text_sw": "hujisukuma juu kwa mikono iliyonyooka akiwa tumboni",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M06_MOV_03": {
+    "text_sw": "huegemea mikononi ili kukaa",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_SOC_01": {
+    "text_sw": "huona haya, hushikamana nawe au huwa mwangalifu kwa wageni",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_SOC_02": {
+    "text_sw": "huonyesha hisia mbalimbali usoni, kama furaha, huzuni, hasira na mshangao",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_SOC_03": {
+    "text_sw": "hutazama unapomwita kwa jina",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_SOC_04": {
+    "text_sw": "huguswa unapoondoka kwa kutazama, kunyoosha mikono au kulia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_SOC_05": {
+    "text_sw": "hutabasamu au kucheka mnapocheza mchezo wa kujificha na kuonekana",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_LAN_01": {
+    "text_sw": "hutoa sauti kama “mamamama” na “babababa”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_LAN_02": {
+    "text_sw": "huinua mikono ili achukuliwe",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_COG_01": {
+    "text_sw": "hutafuta vitu vilivyoanguka na kutoweka machoni",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_COG_02": {
+    "text_sw": "hugonga vitu viwili pamoja",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_MOV_01": {
+    "text_sw": "hukaa kutoka hali ya kulala au kujilaza mwenyewe",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_MOV_02": {
+    "text_sw": "huhamisha vitu kutoka mkono mmoja hadi mwingine",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_MOV_03": {
+    "text_sw": "hukusanya chakula kuelekea kwake kwa vidole",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M09_MOV_04": {
+    "text_sw": "hukaa bila kushikiliwa",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_SOC_01": {
+    "text_sw": "hucheza michezo nawe, kama kupiga makofi kwa pamoja",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_LAN_01": {
+    "text_sw": "huaga kwa kupunga mkono",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_LAN_02": {
+    "text_sw": "humwita mzazi mama, baba au jina jingine maalum",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_LAN_03": {
+    "text_sw": "huelewa “hapana” na hutulia au kusimama unaposema",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_COG_01": {
+    "text_sw": "huweka kitu ndani ya chombo, kama kizuizi ndani ya kikombe",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_COG_02": {
+    "text_sw": "hutafuta kitu alichokuona ukificha, kama kifaa cha kuchezea chini ya blanketi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_MOV_01": {
+    "text_sw": "hujivuta ili kusimama",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_MOV_02": {
+    "text_sw": "hutembea huku akishikilia samani",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_MOV_03": {
+    "text_sw": "hunywa kwenye kikombe wazi unapomshikilia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M12_MOV_04": {
+    "text_sw": "huchukua vipande vidogo vya chakula kwa kidole gumba na cha shahada",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_SOC_01": {
+    "text_sw": "huiga watoto wengine wanapocheza",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_SOC_02": {
+    "text_sw": "hukuonyesha kitu anachokipenda",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_SOC_03": {
+    "text_sw": "hupiga makofi anaposisimka",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_SOC_04": {
+    "text_sw": "hukumbatia mwanasesere au kifaa laini cha kuchezea",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_SOC_05": {
+    "text_sw": "huonyesha upendo kwa kukukumbatia, kukubembeleza au kukubusu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_LAN_01": {
+    "text_sw": "hujaribu kusema neno moja au mawili zaidi ya mama au baba",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_LAN_02": {
+    "text_sw": "hutazama kitu anachokizoea unapokitaja",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_LAN_03": {
+    "text_sw": "hufuata ombi lenye maneno na ishara",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_LAN_04": {
+    "text_sw": "huelekeza kidole kuomba kitu au msaada",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_COG_01": {
+    "text_sw": "hujaribu kutumia vitu kwa kusudi lake, kama simu, kikombe au kitabu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_COG_02": {
+    "text_sw": "hupanga angalau vitu viwili vidogo juu ya vingine, kama vitalu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_MOV_01": {
+    "text_sw": "huchukua hatua chache mwenyewe",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M15_MOV_02": {
+    "text_sw": "hutumia vidole kujilisha chakula kiasi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_SOC_01": {
+    "text_sw": "huenda mbali nawe lakini hutazama kuhakikisha uko karibu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_SOC_02": {
+    "text_sw": "huelekeza kidole kukuonyesha kitu kinachomvutia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_SOC_03": {
+    "text_sw": "hunyoosha mikono umuoshe",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_SOC_04": {
+    "text_sw": "hutazama kurasa chache za kitabu pamoja nawe",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_SOC_05": {
+    "text_sw": "husaidia kumvalisha kwa kupitisha mkono kwenye mkono wa nguo au kuinua mguu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_LAN_01": {
+    "text_sw": "hujaribu kusema maneno matatu au zaidi zaidi ya mama au baba",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_LAN_02": {
+    "text_sw": "hufuata ombi la hatua moja bila ishara",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_COG_01": {
+    "text_sw": "huiga kazi za nyumbani unazofanya, kama kufagia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_COG_02": {
+    "text_sw": "hucheza na vitu vya kuchezea kwa njia rahisi, kama kusukuma gari la kuchezea",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_MOV_01": {
+    "text_sw": "hutembea bila kushikilia mtu au kitu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_MOV_02": {
+    "text_sw": "huchora mistari kwa penseli au krayoni",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_MOV_03": {
+    "text_sw": "hunywa kwenye kikombe wazi na wakati mwingine humwaga",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_MOV_04": {
+    "text_sw": "hujilisha kwa vidole",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_MOV_05": {
+    "text_sw": "hujaribu kutumia kijiko",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M18_MOV_06": {
+    "text_sw": "hupanda na kushuka kwenye kochi au kiti bila msaada",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_SOC_01": {
+    "text_sw": "hutambua mtu mwingine anapoumia au kuhuzunika, kwa kusimama au kuonekana mwenye huzuni mtu akilia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_SOC_02": {
+    "text_sw": "hutazama uso wako ili ajue jinsi ya kuitikia hali mpya",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_LAN_01": {
+    "text_sw": "huelekeza vitu kwenye kitabu unapouliza, kama “Dubu yuko wapi?”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_LAN_02": {
+    "text_sw": "husema angalau maneno mawili pamoja, kama “maziwa zaidi”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_LAN_03": {
+    "text_sw": "huonyesha angalau sehemu mbili za mwili unapouliza",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_LAN_04": {
+    "text_sw": "hutumia ishara nyingi zaidi ya kupunga mkono na kuelekeza kidole, kama kutuma busu au kuitikia ndiyo kwa kichwa",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_COG_01": {
+    "text_sw": "hushikilia kitu kwa mkono mmoja huku akitumia mwingine, kama kushika chombo na kuondoa kifuniko",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_COG_02": {
+    "text_sw": "hujaribu kutumia swichi, vitufe vya kuzungusha au vitufe kwenye kifaa cha kuchezea",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_COG_03": {
+    "text_sw": "hucheza na vitu zaidi ya kimoja kwa wakati mmoja, kama kuweka chakula cha kuchezea kwenye sahani ya kuchezea",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_MOV_01": {
+    "text_sw": "hupiga mpira kwa mguu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_MOV_02": {
+    "text_sw": "hukimbia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_MOV_03": {
+    "text_sw": "hupanda ngazi chache kwa msaada au bila msaada",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M24_MOV_04": {
+    "text_sw": "hula kwa kijiko",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_SOC_01": {
+    "text_sw": "hucheza karibu na watoto wengine na wakati mwingine hucheza nao",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_SOC_02": {
+    "text_sw": "hukuonyesha anachoweza kufanya kwa kusema “niangalie!”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_SOC_03": {
+    "text_sw": "hufuata ratiba rahisi anapoambiwa, kama kusaidia kuokota vitu vya kuchezea wakati wa kupanga",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_LAN_01": {
+    "text_sw": "husema takriban maneno 50",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_LAN_02": {
+    "text_sw": "huunganisha maneno mawili au zaidi na neno la tendo, kama “mbwa anakimbia”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_LAN_03": {
+    "text_sw": "hutaja vitu kwenye kitabu unapovielekeza na kuuliza",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_LAN_04": {
+    "text_sw": "husema maneno kama “mimi”, “kwangu” au “sisi”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_COG_01": {
+    "text_sw": "hutumia vitu kujifanya, kama kulisha kizuizi mwanasesere kana kwamba ni chakula",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_COG_02": {
+    "text_sw": "hutatua tatizo rahisi, kama kusimama kwenye kiti kidogo ili kufikia kitu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_COG_03": {
+    "text_sw": "hufuata maagizo ya hatua mbili, kama “weka kifaa chini na ufunge mlango”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_COG_04": {
+    "text_sw": "hujua angalau rangi moja, kama kuelekeza krayoni nyekundu unapouliza",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_MOV_01": {
+    "text_sw": "hutumia mikono kuzungusha vitu, kama mpini wa mlango au kifuniko",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_MOV_02": {
+    "text_sw": "hujivua baadhi ya nguo mwenyewe, kama suruali pana au jaketi lililo wazi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_MOV_03": {
+    "text_sw": "huruka kutoka ardhini kwa miguu yote miwili",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M30_MOV_04": {
+    "text_sw": "hufungua kurasa za kitabu moja baada ya nyingine",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_SOC_01": {
+    "text_sw": "hutulia ndani ya takriban dakika 10 baada ya wewe kuondoka, kama unapoacha mtoto kwenye kituo cha kulea",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_SOC_02": {
+    "text_sw": "hutambua watoto wengine na kujiunga nao kucheza",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_LAN_01": {
+    "text_sw": "huzungumza nawe kwa angalau zamu mbili za mazungumzo",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_LAN_02": {
+    "text_sw": "huuliza maswali ya “nani”, “nini”, “wapi” au “kwa nini”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_LAN_03": {
+    "text_sw": "hueleza kinachoendelea kwenye picha au kitabu, kama “anakimbia” au “anakula”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_LAN_04": {
+    "text_sw": "husema jina lake la kwanza akiulizwa",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_LAN_05": {
+    "text_sw": "huzungumza ili wengine waelewe sehemu kubwa ya wakati",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_COG_01": {
+    "text_sw": "huchora duara baada ya kukuona ukionyesha jinsi ya kufanya",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_COG_02": {
+    "text_sw": "huepuka kugusa vitu vya moto, kama jiko, unapomwonya",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_MOV_01": {
+    "text_sw": "hufunga vitu pamoja kwa kuvipitisha kwenye uzi, kama shanga kubwa au makaroni",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_MOV_02": {
+    "text_sw": "huvaa baadhi ya nguo mwenyewe, kama suruali pana au jaketi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M36_MOV_03": {
+    "text_sw": "hula kwa kijiko au uma bila msaada mwingi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_SOC_01": {
+    "text_sw": "hujifanya mtu au kitu kingine anapocheza, kama mwalimu, shujaa au mbwa",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_SOC_02": {
+    "text_sw": "huomba kucheza na watoto wengine wasipokuwepo karibu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_SOC_03": {
+    "text_sw": "huwafariji wengine wanapoumia au kuhuzunika, kama kumkumbatia rafiki anayelia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_SOC_04": {
+    "text_sw": "huepuka hatari, kama kutoruka kutoka sehemu ndefu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_SOC_05": {
+    "text_sw": "hupenda kusaidia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_SOC_06": {
+    "text_sw": "hutenda kwa njia tofauti kulingana na mahali, kama sehemu ya ibada, shule au uwanja wa michezo",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_LAN_01": {
+    "text_sw": "husema sentensi zenye maneno manne au zaidi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_LAN_02": {
+    "text_sw": "husema baadhi ya maneno kutoka wimbo, hadithi au shairi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_LAN_03": {
+    "text_sw": "huzungumza kuhusu angalau jambo moja lililotokea siku hiyo",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_LAN_04": {
+    "text_sw": "hujibu maswali rahisi kama “Koti hutumika kufanya nini?”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_COG_01": {
+    "text_sw": "hutaja rangi kadhaa",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_COG_02": {
+    "text_sw": "husema kinachofuata katika hadithi anayoijua",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_COG_03": {
+    "text_sw": "huchora mtu mwenye sehemu tatu au zaidi za mwili",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_MOV_01": {
+    "text_sw": "hupokea mpira mkubwa mara nyingi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_MOV_02": {
+    "text_sw": "hujipakulia chakula au kumimina maji mtu mzima akimsimamia",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_MOV_03": {
+    "text_sw": "hufungua baadhi ya vifungo",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M48_MOV_04": {
+    "text_sw": "hushika krayoni au penseli kwa vidole na kidole gumba, si kwa ngumi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_SOC_01": {
+    "text_sw": "hufuata sheria au husubiri zamu anapocheza michezo na watoto wengine",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_SOC_02": {
+    "text_sw": "huimba, hucheza dansi au huigiza kwa ajili yako",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_SOC_03": {
+    "text_sw": "hufanya kazi rahisi za nyumbani, kama kupanga soksi au kuondoa vyombo mezani baada ya kula",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_LAN_01": {
+    "text_sw": "husimulia hadithi yenye matukio mawili au zaidi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_LAN_02": {
+    "text_sw": "hujibu maswali rahisi kuhusu hadithi uliyomsimulia au kumsomea",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_LAN_03": {
+    "text_sw": "huendeleza mazungumzo kwa zaidi ya zamu tatu za kubadilishana",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_LAN_04": {
+    "text_sw": "hutumia au hutambua mashairi rahisi ya vina, kama “paka” na “taka”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_COG_01": {
+    "text_sw": "huhesabu hadi kumi",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_COG_02": {
+    "text_sw": "hutaja baadhi ya nambari kati ya moja na tano unapozielekeza",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_COG_03": {
+    "text_sw": "hutumia maneno ya wakati, kama “jana”, “kesho”, “asubuhi” au “usiku”",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_COG_04": {
+    "text_sw": "hudumisha umakini kwa dakika 5 hadi 10 wakati wa shughuli kama kusikiliza hadithi au kutengeneza vitu",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_COG_05": {
+    "text_sw": "huandika baadhi ya herufi za jina lake",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_COG_06": {
+    "text_sw": "hutaja baadhi ya herufi unapozielekeza",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_MOV_01": {
+    "text_sw": "hufunga baadhi ya vifungo",
+    "review_status": "machine-drafted, needs native review"
+  },
+  "M60_MOV_02": {
+    "text_sw": "huruka kwa mguu mmoja",
+    "review_status": "machine-drafted, needs native review"
+  }
+}

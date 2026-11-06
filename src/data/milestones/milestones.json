@@ -1,0 +1,1651 @@
+{
+  "version": "cdc-2022-1",
+  "source": {
+    "title": "Learn the Signs. Act Early., Milestone Moments booklet",
+    "organisation": "Centers for Disease Control and Prevention (CDC)",
+    "year": 2022,
+    "license_note": "US government public domain; wording paraphrased and adapted"
+  },
+  "checkpoints": [
+    {
+      "months": 2,
+      "item_count": 11
+    },
+    {
+      "months": 4,
+      "item_count": 13
+    },
+    {
+      "months": 6,
+      "item_count": 12
+    },
+    {
+      "months": 9,
+      "item_count": 13
+    },
+    {
+      "months": 12,
+      "item_count": 10
+    },
+    {
+      "months": 15,
+      "item_count": 13
+    },
+    {
+      "months": 18,
+      "item_count": 15
+    },
+    {
+      "months": 24,
+      "item_count": 13
+    },
+    {
+      "months": 30,
+      "item_count": 15
+    },
+    {
+      "months": 36,
+      "item_count": 12
+    },
+    {
+      "months": 48,
+      "item_count": 17
+    },
+    {
+      "months": 60,
+      "item_count": 15
+    }
+  ],
+  "items": [
+    {
+      "code": "M02_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 2,
+      "text_en": "settles when spoken to or picked up",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 2,
+      "text_en": "looks at your face",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_SOC_03",
+      "area": "SOC",
+      "checkpoint_months": 2,
+      "text_en": "seems happy to see you",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_SOC_04",
+      "area": "SOC",
+      "checkpoint_months": 2,
+      "text_en": "smiles back when you smile or talk",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 2,
+      "text_en": "makes sounds besides crying",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 2,
+      "text_en": "reacts to loud sounds",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_COG_01",
+      "area": "COG",
+      "checkpoint_months": 2,
+      "text_en": "follows you with their eyes",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_COG_02",
+      "area": "COG",
+      "checkpoint_months": 2,
+      "text_en": "studies a toy for a few seconds",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 2,
+      "text_en": "lifts head during tummy time",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 2,
+      "text_en": "moves both arms and both legs",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M02_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 2,
+      "text_en": "briefly opens hands",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 4,
+      "text_en": "smiles on their own to get your attention",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 4,
+      "text_en": "chuckles when you try to make them laugh",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_SOC_03",
+      "area": "SOC",
+      "checkpoint_months": 4,
+      "text_en": "looks, moves or makes sounds to keep your attention",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 4,
+      "text_en": "coos (sounds like \"oooo\" and \"aahh\")",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 4,
+      "text_en": "makes sounds back when you talk",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_LAN_03",
+      "area": "LAN",
+      "checkpoint_months": 4,
+      "text_en": "turns toward your voice",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_COG_01",
+      "area": "COG",
+      "checkpoint_months": 4,
+      "text_en": "opens mouth when they see the breast or bottle if hungry",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_COG_02",
+      "area": "COG",
+      "checkpoint_months": 4,
+      "text_en": "watches their own hands with interest",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 4,
+      "text_en": "holds head steady when you carry them",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 4,
+      "text_en": "holds a toy placed in their hand",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 4,
+      "text_en": "swats at toys",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_MOV_04",
+      "area": "MOV",
+      "checkpoint_months": 4,
+      "text_en": "brings hands to mouth",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M04_MOV_05",
+      "area": "MOV",
+      "checkpoint_months": 4,
+      "text_en": "pushes up on elbows or forearms during tummy time",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 6,
+      "text_en": "knows familiar people",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 6,
+      "text_en": "likes looking at themselves in a mirror",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_SOC_03",
+      "area": "SOC",
+      "checkpoint_months": 6,
+      "text_en": "laughs",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 6,
+      "text_en": "takes turns making sounds with you",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 6,
+      "text_en": "blows raspberries",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_LAN_03",
+      "area": "LAN",
+      "checkpoint_months": 6,
+      "text_en": "squeals",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_COG_01",
+      "area": "COG",
+      "checkpoint_months": 6,
+      "text_en": "puts things in their mouth to explore",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_COG_02",
+      "area": "COG",
+      "checkpoint_months": 6,
+      "text_en": "reaches for a toy they want",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_COG_03",
+      "area": "COG",
+      "checkpoint_months": 6,
+      "text_en": "closes lips to show they do not want more food",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 6,
+      "text_en": "rolls from tummy to back",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 6,
+      "text_en": "pushes up with straight arms on tummy",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M06_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 6,
+      "text_en": "leans on their hands to sit",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 9,
+      "text_en": "is shy, clingy or wary with strangers",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 9,
+      "text_en": "shows several facial expressions, like happy, sad, angry and surprised",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_SOC_03",
+      "area": "SOC",
+      "checkpoint_months": 9,
+      "text_en": "looks when you call their name",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_SOC_04",
+      "area": "SOC",
+      "checkpoint_months": 9,
+      "text_en": "reacts when you leave (looks, reaches or cries)",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_SOC_05",
+      "area": "SOC",
+      "checkpoint_months": 9,
+      "text_en": "smiles or laughs at peek-a-boo",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 9,
+      "text_en": "makes sounds like \"mamamama\" and \"bababababa\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 9,
+      "text_en": "lifts arms to be picked up",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_COG_01",
+      "area": "COG",
+      "checkpoint_months": 9,
+      "text_en": "looks for things dropped out of sight",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_COG_02",
+      "area": "COG",
+      "checkpoint_months": 9,
+      "text_en": "bangs two things together",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 9,
+      "text_en": "gets into a sitting position by themselves",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 9,
+      "text_en": "passes things from one hand to the other",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 9,
+      "text_en": "rakes food toward themselves with their fingers",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M09_MOV_04",
+      "area": "MOV",
+      "checkpoint_months": 9,
+      "text_en": "sits without support",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 12,
+      "text_en": "plays games with you, like pat-a-cake",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 12,
+      "text_en": "waves bye-bye",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 12,
+      "text_en": "calls a parent mama, dada or another special name",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_LAN_03",
+      "area": "LAN",
+      "checkpoint_months": 12,
+      "text_en": "understands \"no\" (pauses or stops when you say it)",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_COG_01",
+      "area": "COG",
+      "checkpoint_months": 12,
+      "text_en": "puts something in a container, like a block in a cup",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_COG_02",
+      "area": "COG",
+      "checkpoint_months": 12,
+      "text_en": "looks for things they saw you hide, like a toy under a blanket",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 12,
+      "text_en": "pulls up to stand",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 12,
+      "text_en": "walks while holding on to furniture",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 12,
+      "text_en": "drinks from an open cup while you hold it",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M12_MOV_04",
+      "area": "MOV",
+      "checkpoint_months": 12,
+      "text_en": "picks up small bits of food between thumb and finger",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 15,
+      "text_en": "copies other children while playing",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 15,
+      "text_en": "shows you something they like",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_SOC_03",
+      "area": "SOC",
+      "checkpoint_months": 15,
+      "text_en": "claps when excited",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_SOC_04",
+      "area": "SOC",
+      "checkpoint_months": 15,
+      "text_en": "hugs a doll or soft toy",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_SOC_05",
+      "area": "SOC",
+      "checkpoint_months": 15,
+      "text_en": "shows you affection with hugs, cuddles or kisses",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 15,
+      "text_en": "tries to say one or two words besides mama or dada",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 15,
+      "text_en": "looks at a familiar object when you name it",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_LAN_03",
+      "area": "LAN",
+      "checkpoint_months": 15,
+      "text_en": "follows a request given with both words and a gesture",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_LAN_04",
+      "area": "LAN",
+      "checkpoint_months": 15,
+      "text_en": "points to ask for something or for help",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_COG_01",
+      "area": "COG",
+      "checkpoint_months": 15,
+      "text_en": "tries to use things the right way, like a phone, cup or book",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_COG_02",
+      "area": "COG",
+      "checkpoint_months": 15,
+      "text_en": "stacks at least two small objects, like blocks",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 15,
+      "text_en": "takes a few steps on their own",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M15_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 15,
+      "text_en": "uses fingers to feed themselves some food",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 18,
+      "text_en": "moves away from you but looks to check you are close",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 18,
+      "text_en": "points to show you something interesting",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_SOC_03",
+      "area": "SOC",
+      "checkpoint_months": 18,
+      "text_en": "holds out hands for you to wash them",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_SOC_04",
+      "area": "SOC",
+      "checkpoint_months": 18,
+      "text_en": "looks at a few pages of a book with you",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_SOC_05",
+      "area": "SOC",
+      "checkpoint_months": 18,
+      "text_en": "helps you dress them by pushing an arm through a sleeve or lifting a foot",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 18,
+      "text_en": "tries to say three or more words besides mama or dada",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 18,
+      "text_en": "follows a one-step request without gestures",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_COG_01",
+      "area": "COG",
+      "checkpoint_months": 18,
+      "text_en": "copies you doing chores, like sweeping",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_COG_02",
+      "area": "COG",
+      "checkpoint_months": 18,
+      "text_en": "plays with toys in a simple way, like pushing a toy car",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 18,
+      "text_en": "walks without holding on to anyone or anything",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 18,
+      "text_en": "scribbles",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": true
+      }
+    },
+    {
+      "code": "M18_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 18,
+      "text_en": "drinks from an open cup, spilling sometimes",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_MOV_04",
+      "area": "MOV",
+      "checkpoint_months": 18,
+      "text_en": "feeds themselves with their fingers",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_MOV_05",
+      "area": "MOV",
+      "checkpoint_months": 18,
+      "text_en": "tries to use a spoon",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M18_MOV_06",
+      "area": "MOV",
+      "checkpoint_months": 18,
+      "text_en": "climbs on and off a couch or chair without help",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 24,
+      "text_en": "notices when others are hurt or upset, like pausing or looking sad when someone cries",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 24,
+      "text_en": "looks at your face to see how to react in a new situation",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 24,
+      "text_en": "points to things in a book when you ask, like \"Where is the bear?\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 24,
+      "text_en": "says at least two words together, like \"more milk\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_LAN_03",
+      "area": "LAN",
+      "checkpoint_months": 24,
+      "text_en": "points to at least two body parts when you ask",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_LAN_04",
+      "area": "LAN",
+      "checkpoint_months": 24,
+      "text_en": "uses more gestures than waving and pointing, like blowing a kiss or nodding yes",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_COG_01",
+      "area": "COG",
+      "checkpoint_months": 24,
+      "text_en": "holds something in one hand while using the other, like holding a container and taking the lid off",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_COG_02",
+      "area": "COG",
+      "checkpoint_months": 24,
+      "text_en": "tries to use switches, knobs or buttons on a toy",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_COG_03",
+      "area": "COG",
+      "checkpoint_months": 24,
+      "text_en": "plays with more than one toy at the same time, like putting toy food on a toy plate",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 24,
+      "text_en": "kicks a ball",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 24,
+      "text_en": "runs",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 24,
+      "text_en": "walks up a few steps or stairs, with or without help",
+      "flags": {
+        "local_adaptation": true,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M24_MOV_04",
+      "area": "MOV",
+      "checkpoint_months": 24,
+      "text_en": "eats with a spoon",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 30,
+      "text_en": "plays next to other children and sometimes plays with them",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 30,
+      "text_en": "shows you what they can do by saying \"look at me!\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_SOC_03",
+      "area": "SOC",
+      "checkpoint_months": 30,
+      "text_en": "follows simple routines when told, like helping pick up toys at tidy-up time",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 30,
+      "text_en": "says about 50 words",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 30,
+      "text_en": "says two or more words together with an action word, like \"doggie run\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_LAN_03",
+      "area": "LAN",
+      "checkpoint_months": 30,
+      "text_en": "names things in a book when you point and ask",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_LAN_04",
+      "area": "LAN",
+      "checkpoint_months": 30,
+      "text_en": "says words like \"I\", \"me\" or \"we\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_COG_01",
+      "area": "COG",
+      "checkpoint_months": 30,
+      "text_en": "uses things to pretend, like feeding a block to a doll as if it were food",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_COG_02",
+      "area": "COG",
+      "checkpoint_months": 30,
+      "text_en": "solves simple problems, like standing on a small stool or box to reach something",
+      "flags": {
+        "local_adaptation": true,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_COG_03",
+      "area": "COG",
+      "checkpoint_months": 30,
+      "text_en": "follows two-step instructions like \"put the toy down and close the door\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_COG_04",
+      "area": "COG",
+      "checkpoint_months": 30,
+      "text_en": "knows at least one colour, like pointing to a red crayon when asked",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 30,
+      "text_en": "uses hands to twist things, like turning a doorknob or unscrewing a lid",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 30,
+      "text_en": "takes some clothes off by themselves, like loose pants or an open jacket",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 30,
+      "text_en": "jumps off the ground with both feet",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M30_MOV_04",
+      "area": "MOV",
+      "checkpoint_months": 30,
+      "text_en": "turns book pages one at a time",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 36,
+      "text_en": "calms down within about 10 minutes after you leave, like at a childcare drop-off",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 36,
+      "text_en": "notices other children and joins them to play",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 36,
+      "text_en": "talks with you in conversation with at least two back-and-forth turns",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 36,
+      "text_en": "asks \"who\", \"what\", \"where\" or \"why\" questions",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_LAN_03",
+      "area": "LAN",
+      "checkpoint_months": 36,
+      "text_en": "says what is happening in a picture or book, like \"running\" or \"eating\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_LAN_04",
+      "area": "LAN",
+      "checkpoint_months": 36,
+      "text_en": "says their first name when asked",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_LAN_05",
+      "area": "LAN",
+      "checkpoint_months": 36,
+      "text_en": "talks well enough for others to understand most of the time",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_COG_01",
+      "area": "COG",
+      "checkpoint_months": 36,
+      "text_en": "copies a circle after you show them how",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": true
+      }
+    },
+    {
+      "code": "M36_COG_02",
+      "area": "COG",
+      "checkpoint_months": 36,
+      "text_en": "avoids touching hot things, like a stove, when you warn them",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 36,
+      "text_en": "strings items together, like large beads or macaroni",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 36,
+      "text_en": "puts on some clothes by themselves, like loose pants or a jacket",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M36_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 36,
+      "text_en": "eats with a spoon or fork without much help",
+      "flags": {
+        "local_adaptation": true,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 48,
+      "text_en": "pretends to be something else during play, like a teacher, superhero or dog",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 48,
+      "text_en": "asks to play with other children if none are around",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_SOC_03",
+      "area": "SOC",
+      "checkpoint_months": 48,
+      "text_en": "comforts others who are hurt or sad, like hugging a crying friend",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_SOC_04",
+      "area": "SOC",
+      "checkpoint_months": 48,
+      "text_en": "avoids danger, like not jumping from tall heights",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_SOC_05",
+      "area": "SOC",
+      "checkpoint_months": 48,
+      "text_en": "likes to be a helper",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_SOC_06",
+      "area": "SOC",
+      "checkpoint_months": 48,
+      "text_en": "behaves differently depending on where they are, like at a place of worship, school or playground",
+      "flags": {
+        "local_adaptation": true,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 48,
+      "text_en": "says sentences with four or more words",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 48,
+      "text_en": "says some words from a song, story or rhyme",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_LAN_03",
+      "area": "LAN",
+      "checkpoint_months": 48,
+      "text_en": "talks about at least one thing that happened during their day",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_LAN_04",
+      "area": "LAN",
+      "checkpoint_months": 48,
+      "text_en": "answers simple questions like \"What is a coat for?\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_COG_01",
+      "area": "COG",
+      "checkpoint_months": 48,
+      "text_en": "names a few colours",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_COG_02",
+      "area": "COG",
+      "checkpoint_months": 48,
+      "text_en": "tells what comes next in a well-known story",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_COG_03",
+      "area": "COG",
+      "checkpoint_months": 48,
+      "text_en": "draws a person with three or more body parts",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": true
+      }
+    },
+    {
+      "code": "M48_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 48,
+      "text_en": "catches a large ball most of the time",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 48,
+      "text_en": "serves themselves food or pours water with adult supervision",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_MOV_03",
+      "area": "MOV",
+      "checkpoint_months": 48,
+      "text_en": "unbuttons some buttons",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M48_MOV_04",
+      "area": "MOV",
+      "checkpoint_months": 48,
+      "text_en": "holds a crayon or pencil between fingers and thumb, not a fist",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": true
+      }
+    },
+    {
+      "code": "M60_SOC_01",
+      "area": "SOC",
+      "checkpoint_months": 60,
+      "text_en": "follows rules or takes turns when playing games with other children",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_SOC_02",
+      "area": "SOC",
+      "checkpoint_months": 60,
+      "text_en": "sings, dances or acts for you",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_SOC_03",
+      "area": "SOC",
+      "checkpoint_months": 60,
+      "text_en": "does simple chores at home, like matching socks or clearing the table after eating",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_LAN_01",
+      "area": "LAN",
+      "checkpoint_months": 60,
+      "text_en": "tells a story with at least two events",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_LAN_02",
+      "area": "LAN",
+      "checkpoint_months": 60,
+      "text_en": "answers simple questions about a story after you tell or read it",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_LAN_03",
+      "area": "LAN",
+      "checkpoint_months": 60,
+      "text_en": "keeps a conversation going for more than three back-and-forth turns",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_LAN_04",
+      "area": "LAN",
+      "checkpoint_months": 60,
+      "text_en": "uses or recognises simple rhymes, like bat and cat",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_COG_01",
+      "area": "COG",
+      "checkpoint_months": 60,
+      "text_en": "counts to 10",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_COG_02",
+      "area": "COG",
+      "checkpoint_months": 60,
+      "text_en": "names some numbers between 1 and 5 when you point to them",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_COG_03",
+      "area": "COG",
+      "checkpoint_months": 60,
+      "text_en": "uses words about time, like \"yesterday\", \"tomorrow\", \"morning\" or \"night\"",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_COG_04",
+      "area": "COG",
+      "checkpoint_months": 60,
+      "text_en": "pays attention for 5 to 10 minutes during an activity, like story time or crafts",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_COG_05",
+      "area": "COG",
+      "checkpoint_months": 60,
+      "text_en": "writes some letters of their name",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": true
+      }
+    },
+    {
+      "code": "M60_COG_06",
+      "area": "COG",
+      "checkpoint_months": 60,
+      "text_en": "names some letters when you point to them",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_MOV_01",
+      "area": "MOV",
+      "checkpoint_months": 60,
+      "text_en": "buttons some buttons",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    },
+    {
+      "code": "M60_MOV_02",
+      "area": "MOV",
+      "checkpoint_months": 60,
+      "text_en": "hops on one foot",
+      "flags": {
+        "local_adaptation": false,
+        "needs_materials": false
+      }
+    }
+  ]
+}

@@ -14,5 +14,6 @@
 export { ChildService } from "./child";
 export { VisitService } from "./visit";
 export { ImmunizationService } from "./immunization";
+export { DevelopmentMilestoneService } from "./milestones";
 export type { ChildBundle } from "./visit";
 

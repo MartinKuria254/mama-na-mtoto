@@ -32,6 +32,8 @@ export interface ChildrenRepository {
 export class InMemoryChildrenRepository implements ChildrenRepository {
   private items = new Map<string, Child>();
 
+  constructor(private readonly onDelete?: (childId: string) => void) {}
+
   async findById(id: string): Promise<Child | null> {
     return this.items.get(id) || null;
   }
@@ -70,7 +72,9 @@ export class InMemoryChildrenRepository implements ChildrenRepository {
   }
 
   async delete(id: string): Promise<boolean> {
-    return this.items.delete(id);
+    const deleted = this.items.delete(id);
+    if (deleted) this.onDelete?.(id);
+    return deleted;
   }
 
   // Helper for test cleanup

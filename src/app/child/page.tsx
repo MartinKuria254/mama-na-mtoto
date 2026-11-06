@@ -38,6 +38,8 @@ import { NextVaccinesCard } from "@/components/child/NextVaccinesCard";
 import { RecordVisitModal } from "@/components/child/RecordVisitModal";
 import { RecordVaccineModal } from "@/components/child/RecordVaccineModal";
 import { ShareReportModal } from "@/components/child/ShareReportModal";
+import { getChecklist } from "@/lib/milestones/engine";
+import { localDateString } from "@/lib/db/repositories/milestones";
 
 function ChildDetailContent() {
   const _router = useRouter();
@@ -51,6 +53,8 @@ function ChildDetailContent() {
   const [visits, setVisits] = useState<Visit[]>([]);
   const [indicatorResults, setIndicatorResults] = useState<IndicatorResult[]>([]);
   const [immunizations, setImmunizations] = useState<Immunization[]>([]);
+  const [milestoneObservations, setMilestoneObservations] = useState<import("@/lib/db/schema").MilestoneObservation[]>([]);
+  const [milestoneCheckpoints, setMilestoneCheckpoints] = useState<import("@/lib/db/schema").MilestoneCheckpointFlag[]>([]);
 
   const [growthSummary, setGrowthSummary] = useState<LatestGrowthSummary | null>(null);
   const [trendAlert, setTrendAlert] = useState<TrendAlertResult>({
@@ -85,6 +89,13 @@ function ChildDetailContent() {
         return;
       }
       setChild(foundChild);
+
+      const [observations, checkpointFlags] = await Promise.all([
+        repositories.milestoneObservations.findByChildId(childId),
+        repositories.milestoneCheckpoints.findByChildId(childId),
+      ]);
+      setMilestoneObservations(observations);
+      setMilestoneCheckpoints(checkpointFlags);
 
       const [childVisits, childIndicators] = await Promise.all([
         repositories.visits.findByChildId(childId),
@@ -259,6 +270,14 @@ function ChildDetailContent() {
               onShareReportClick={() => setIsShareModalOpen(true)}
             />
 
+            {child && (() => {
+              const current = getChecklist(child, milestoneObservations, milestoneCheckpoints, localDateString()).current;
+              return <Link href={`/development/?id=${encodeURIComponent(child.id)}`} className="block rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 min-h-[72px] hover:border-emerald-600">
+                <h2 className="font-semibold text-zinc-900 dark:text-zinc-50">{t("development.title")}</h2>
+                <p className="text-sm text-zinc-600 dark:text-zinc-300">{t("development.current_summary", { months: current.months, count: current.yesCount, total: current.total })}</p>
+              </Link>;
+            })()}
+
             {/* 2. Longitudinal Growth Trend Alert (if applicable or healthy status) */}
             <TrendAlertCard
               trend={trendAlert}
@@ -332,6 +351,8 @@ function ChildDetailContent() {
             visits,
             indicatorResults,
             immunizations,
+            milestoneObservations,
+            milestoneCheckpoints,
           }}
           isOpen={isShareModalOpen}
           onClose={() => setIsShareModalOpen(false)}

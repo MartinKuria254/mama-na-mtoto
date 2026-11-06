@@ -450,6 +450,38 @@
     "privacy_note_title": "What this lock does & does not do",
     "privacy_note_body": "This screen lock stops casual access when sharing your phone with family or friends. It does NOT add extra encryption to the database, and does not protect against someone with technical root access."
   },
+  "development": {
+    "title": "Development",
+    "areas": {
+      "SOC": "Social and emotional",
+      "LAN": "Language and communication",
+      "COG": "Thinking and learning",
+      "MOV": "Movement and physical"
+    },
+    "current_summary": "Around {{months}} months: {{count}} of {{total}} noticed",
+    "loading": "Loading Development…",
+    "error": "Development details could not be loaded.",
+    "age": "Age: {{months}} months",
+    "checkpoint": "Around {{months}} months",
+    "coming_soon": "Coming soon",
+    "yes": "Yes",
+    "not_yet": "Not yet",
+    "not_sure": "Not sure",
+    "add_details": "Add a date or note",
+    "note": "Note",
+    "note_hint": "Notes stay on this phone.",
+    "materials": "Only if your child has had the chance to try.",
+    "language_hint": "In any language your child hears at home.",
+    "lost_question": "Has your child lost a skill they once had?",
+    "lost_yes": "Yes",
+    "lost_no": "No",
+    "reassurance": "These are things many children do by this age. Some children take longer, and that is common.",
+    "best_know": "You know your child best.",
+    "mention": "Not yet is common. You can mention this at your next clinic visit.",
+    "soon": "Please talk to a health worker soon about the skill your child lost.",
+    "footer": "Mama na Mtoto is a companion to your MOH 216 handbook. This is not a test and does not diagnose anything. If you are worried, see a health worker.",
+    "source": "Source: CDC, Learn the Signs. Act Early., Milestone Moments (2022). Wording paraphrased and adapted."
+  },
   "report": {
     "share_button": "Share report",
     "modal_title": "Share Child Health Report",

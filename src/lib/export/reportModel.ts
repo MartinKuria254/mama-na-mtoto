@@ -17,6 +17,8 @@ import type { Indicator } from "../growth/types";
 import { buildSchedule, getKepiSchedule } from "../kepi/schedule";
 import type { VaccineChild, AdministeredRecord } from "../kepi/types";
 import { sanitizePdfText } from "./sanitizer";
+import { getChecklist } from "../milestones/engine";
+import { milestoneText } from "../milestones/data";
 import {
   PDF_CHART_MAX_X_MONTHS,
   PDF_CHART_MIN_X_MONTHS,
@@ -120,6 +122,16 @@ export interface ReportVaccinesSection {
   remaining: ReportRemainingVaccine[];
 }
 
+export interface ReportDevelopmentSection {
+  title: string;
+  checkpoints: Array<{ months: number; yesCount: number; total: number }>;
+  checkpointSummaries: string[];
+  currentNoticed: string[];
+  lostSkillMonths: number[];
+  lostSkillSummaries: string[];
+  note: string;
+}
+
 export interface ReportFooter {
   disclaimer: string;
   pageText: (page: number, total: number) => string;
@@ -131,6 +143,7 @@ export interface ReportModel {
   charts: ReportChartSeries[];
   visits: ReportVisitRow[];
   vaccines: ReportVaccinesSection;
+  development: ReportDevelopmentSection | null;
   footer: ReportFooter;
   options: {
     includeChildName: boolean;
@@ -296,19 +309,36 @@ function checkVisitIndicatorPlausible(
   if (indicator === "wfa" && visit.weight_kg !== null && visit.weight_kg !== undefined) {
     if (!isAbsoluteValuePlausible(visit.weight_kg, "weight_kg")) return false;
   }
-  if (indicator === "haz" && visit.length_height_cm !== null && visit.length_height_cm !== undefined) {
+  if (
+    indicator === "haz" &&
+    visit.length_height_cm !== null &&
+    visit.length_height_cm !== undefined
+  ) {
     if (!isAbsoluteValuePlausible(visit.length_height_cm, "length_height_cm")) return false;
   }
   if (indicator === "whz") {
-    if (visit.weight_kg !== null && visit.weight_kg !== undefined && !isAbsoluteValuePlausible(visit.weight_kg, "weight_kg")) {
+    if (
+      visit.weight_kg !== null &&
+      visit.weight_kg !== undefined &&
+      !isAbsoluteValuePlausible(visit.weight_kg, "weight_kg")
+    ) {
       return false;
     }
-    if (visit.length_height_cm !== null && visit.length_height_cm !== undefined && !isAbsoluteValuePlausible(visit.length_height_cm, "length_height_cm")) {
+    if (
+      visit.length_height_cm !== null &&
+      visit.length_height_cm !== undefined &&
+      !isAbsoluteValuePlausible(visit.length_height_cm, "length_height_cm")
+    ) {
       return false;
     }
   }
-  if (indicator === "hcz" && visit.head_circumference_cm !== null && visit.head_circumference_cm !== undefined) {
-    if (!isAbsoluteValuePlausible(visit.head_circumference_cm, "head_circumference_cm")) return false;
+  if (
+    indicator === "hcz" &&
+    visit.head_circumference_cm !== null &&
+    visit.head_circumference_cm !== undefined
+  ) {
+    if (!isAbsoluteValuePlausible(visit.head_circumference_cm, "head_circumference_cm"))
+      return false;
   }
 
   return true;
@@ -365,6 +395,63 @@ export function buildReportModel(
   );
   const indicatorResults = bundle.indicatorResults || [];
   const immunizations = bundle.immunizations || [];
+  const developmentChecklist = getChecklist(
+    child,
+    bundle.milestoneObservations ?? [],
+    bundle.milestoneCheckpoints ?? [],
+    todayStr
+  );
+  const development: ReportDevelopmentSection = {
+    title: lang === "sw" ? "Ukuaji" : "Development",
+    checkpoints: developmentChecklist.checkpoints
+      .filter((checkpoint) => checkpoint.months <= developmentChecklist.current.months)
+      .map((checkpoint) => ({
+        months: checkpoint.months,
+        yesCount: checkpoint.yesCount,
+        total: checkpoint.total,
+      })),
+    checkpointSummaries: developmentChecklist.checkpoints
+      .filter((checkpoint) => checkpoint.months <= developmentChecklist.current.months)
+      .map((checkpoint) =>
+        lang === "sw"
+          ? `Karibu miezi ${checkpoint.months}: ${checkpoint.yesCount} kati ya ${checkpoint.total} zimeonekana`
+          : `Around ${checkpoint.months} months: ${checkpoint.yesCount} of ${checkpoint.total} noticed`
+      ),
+    currentNoticed: developmentChecklist.current.items
+      .filter((item) => item.answer === "not_yet" || item.answer === "not_sure")
+      .map((item) => {
+        const answerText =
+          item.answer === "not_yet"
+            ? lang === "sw"
+              ? "Bado"
+              : "Not yet"
+            : lang === "sw"
+              ? "Sina uhakika"
+              : "Not sure";
+        return sanitizePdfText(`${answerText}: ${milestoneText(item, lang)}`);
+      }),
+    lostSkillMonths: developmentChecklist.checkpoints
+      .filter(
+        (checkpoint) =>
+          checkpoint.months <= developmentChecklist.current.months && checkpoint.lostSkill
+      )
+      .map((checkpoint) => checkpoint.months),
+    lostSkillSummaries: developmentChecklist.checkpoints
+      .filter(
+        (checkpoint) =>
+          checkpoint.months <= developmentChecklist.current.months && checkpoint.lostSkill
+      )
+      .map((checkpoint) =>
+        lang === "sw"
+          ? `Ujuzi uliopotea umebainishwa karibu miezi ${checkpoint.months}`
+          : `Lost skill noted around ${checkpoint.months} months`
+      ),
+    note: sanitizePdfText(
+      lang === "sw"
+        ? "Haya ni mambo ambayo watoto wengi hufanya kufikia umri huu. Huu si mtihani."
+        : "These are things many children do by this age. They are not a test."
+    ),
+  };
 
   // 1. Header
   const ageResult = formatChildAge(child.date_of_birth, lang, todayStr);
@@ -388,31 +475,19 @@ export function buildReportModel(
   const latestVisit = visits.length > 0 ? visits[visits.length - 1] : null;
 
   if (latestVisit) {
-    const visitIndicators = indicatorResults.filter(
-      (r) => r.visit_id === latestVisit.id
-    );
+    const visitIndicators = indicatorResults.filter((r) => r.visit_id === latestVisit.id);
 
     const measurements: ReportMeasurementSummaryItem[] = [];
-    const indCodes: Array<"wfa" | "haz" | "whz" | "hcz"> = [
-      "wfa",
-      "haz",
-      "whz",
-      "hcz",
-    ];
+    const indCodes: Array<"wfa" | "haz" | "whz" | "hcz"> = ["wfa", "haz", "whz", "hcz"];
 
     let hasAbnormalFlag = false;
 
     for (const code of indCodes) {
       const match = visitIndicators.find((r) => r.indicator === code);
       if (match) {
-        const isPlausible = checkVisitIndicatorPlausible(
-          latestVisit,
-          code,
-          match.z_score
-        );
+        const isPlausible = checkVisitIndicatorPlausible(latestVisit, code, match.z_score);
         const isAbnormal =
-          match.classification !== "normal" &&
-          match.classification !== "not_applicable";
+          match.classification !== "normal" && match.classification !== "not_applicable";
 
         if (isAbnormal || !isPlausible) {
           hasAbnormalFlag = true;
@@ -435,10 +510,10 @@ export function buildReportModel(
           code === "wfa"
             ? t.wfaTitle
             : code === "haz"
-            ? t.hazTitle
-            : code === "whz"
-            ? t.whzTitle
-            : t.hczTitle;
+              ? t.hazTitle
+              : code === "whz"
+                ? t.whzTitle
+                : t.hczTitle;
 
         measurements.push({
           code,
@@ -446,9 +521,7 @@ export function buildReportModel(
           value: sanitizePdfText(valStr),
           zScore: sanitizePdfText(formatZScore(match.z_score)),
           category: sanitizePdfText(
-            isPlausible
-              ? formatCategoryText(match.classification, lang)
-              : t.implausibleFlag
+            isPlausible ? formatCategoryText(match.classification, lang) : t.implausibleFlag
           ),
           isFlagged: !isPlausible || isAbnormal,
         });
@@ -494,9 +567,7 @@ export function buildReportModel(
       muacDisplay: sanitizePdfText(muacDisplay),
       muacBand: sanitizePdfText(muacBand),
       trendAlerts: trendAlerts.map(sanitizePdfText),
-      healthWorkerNotice: hasAbnormalFlag
-        ? sanitizePdfText(t.showHealthWorker)
-        : null,
+      healthWorkerNotice: hasAbnormalFlag ? sanitizePdfText(t.showHealthWorker) : null,
     };
   }
 
@@ -505,10 +576,7 @@ export function buildReportModel(
   const currentAgeMonths = Math.max(0, currentAgeDays / 30.4375);
   const chartXMax = Math.min(
     PDF_CHART_MAX_X_MONTHS,
-    Math.max(
-      PDF_CHART_MIN_X_MONTHS,
-      Math.ceil(currentAgeMonths) + PDF_CHART_X_AHEAD_MONTHS
-    )
+    Math.max(PDF_CHART_MIN_X_MONTHS, Math.ceil(currentAgeMonths) + PDF_CHART_X_AHEAD_MONTHS)
   );
 
   const chartIndicators: Array<{ code: "wfa" | "haz" | "whz" | "hcz"; title: string }> = [
@@ -525,9 +593,7 @@ export function buildReportModel(
     let flaggedCount = 0;
 
     for (const v of visits) {
-      const match = indicatorResults.find(
-        (r) => r.visit_id === v.id && r.indicator === code
-      );
+      const match = indicatorResults.find((r) => r.visit_id === v.id && r.indicator === code);
       if (match && match.z_score !== null && match.z_score !== undefined) {
         const isPlausible = checkVisitIndicatorPlausible(v, code, match.z_score);
         const ageMonths = Math.max(0, v.age_in_days / 30.4375);
@@ -652,7 +718,8 @@ export function buildReportModel(
   // Map administered
   for (const imm of immunizations) {
     const doseDef = scheduleData.doses.find((d) => d.code === imm.vaccine_code);
-    const vName = (lang === "sw" && doseDef?.name_sw) ? doseDef.name_sw : (doseDef?.name || imm.vaccine_code);
+    const vName =
+      lang === "sw" && doseDef?.name_sw ? doseDef.name_sw : doseDef?.name || imm.vaccine_code;
     administeredList.push({
       vaccineName: sanitizePdfText(vName),
       doseNumber: imm.dose_number,
@@ -667,7 +734,7 @@ export function buildReportModel(
   // Map remaining doses
   for (const res of scheduleResults) {
     if (res.status !== "administered") {
-      const vName = (lang === "sw" && res.dose.name_sw) ? res.dose.name_sw : res.dose.name;
+      const vName = lang === "sw" && res.dose.name_sw ? res.dose.name_sw : res.dose.name;
       const contactLabel = `Contact ${res.dose.contact_number} (${res.dose.recommended_age.value} ${res.dose.recommended_age.unit})`;
 
       let statusLabel = res.status as string;
@@ -693,9 +760,7 @@ export function buildReportModel(
 
   // 6. Footer
   const footer: ReportFooter = {
-    disclaimer: sanitizePdfText(
-      t.disclaimer.replace("{{date}}", todayStr)
-    ),
+    disclaimer: sanitizePdfText(t.disclaimer.replace("{{date}}", todayStr)),
     pageText: (page: number, total: number) =>
       sanitizePdfText(`${t.pagePrefix} ${page} ${t.ofWord} ${total}`),
   };
@@ -709,6 +774,7 @@ export function buildReportModel(
       administered: administeredList,
       remaining: remainingList,
     },
+    development,
     footer,
     options: {
       includeChildName: includeName,

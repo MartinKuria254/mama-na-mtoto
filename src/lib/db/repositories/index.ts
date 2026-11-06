@@ -15,7 +15,22 @@ import { SettingsRepository, InMemorySettingsRepository } from "./settings";
 import { SqliteDatabase } from "./sqlite-database";
 import { observeDatabaseChanges } from "../repository-events";
 import type { SqlDriver } from "../driver";
-import type { Child, Visit, IndicatorResult, Immunization, Reminder, Setting } from "../schema";
+import type {
+  Child,
+  Visit,
+  IndicatorResult,
+  Immunization,
+  Reminder,
+  Setting,
+  MilestoneObservation,
+  MilestoneCheckpointFlag,
+} from "../schema";
+import {
+  InMemoryMilestoneObservationsRepository,
+  InMemoryMilestoneCheckpointsRepository,
+  type MilestoneObservationsRepository,
+  type MilestoneCheckpointsRepository,
+} from "./milestones";
 
 // Re-export SQLite implementations for direct use if needed
 export { SqliteChildrenRepository } from "./children-sqlite";
@@ -24,6 +39,7 @@ export { SqliteIndicatorResultsRepository } from "./indicator-results-sqlite";
 export { SqliteImmunizationsRepository } from "./immunizations-sqlite";
 export { SqliteRemindersRepository } from "./reminders-sqlite";
 export { SqliteSettingsRepository } from "./settings-sqlite";
+export { SqliteMilestoneObservationsRepository, SqliteMilestoneCheckpointsRepository } from "./milestones-sqlite";
 
 // Re-export provider functions
 export { createDatabase, DatabaseProvider, getDatabaseProvider, resetDatabaseProvider } from "../provider";
@@ -36,6 +52,8 @@ export interface DatabaseSnapshot {
   immunizations: Immunization[];
   reminders: Reminder[];
   settings: Setting[];
+  milestoneObservations: MilestoneObservation[];
+  milestoneCheckpoints: MilestoneCheckpointFlag[];
 }
 
 export interface ImportSnapshot {
@@ -44,6 +62,8 @@ export interface ImportSnapshot {
   indicatorResults: IndicatorResult[];
   immunizations: Immunization[];
   settings: Record<string, string>;
+  milestoneObservations?: MilestoneObservation[];
+  milestoneCheckpoints?: MilestoneCheckpointFlag[];
 }
 
 export interface Database {
@@ -53,6 +73,8 @@ export interface Database {
   immunizations: ImmunizationsRepository;
   reminders: RemindersRepository;
   settings: SettingsRepository;
+  milestoneObservations: MilestoneObservationsRepository;
+  milestoneCheckpoints: MilestoneCheckpointsRepository;
   close(): Promise<void>;
   wipeAll(): Promise<void>;
   getSnapshot(): Promise<DatabaseSnapshot>;
@@ -60,12 +82,22 @@ export interface Database {
 }
 
 export class InMemoryDatabase implements Database {
-  public children = new InMemoryChildrenRepository();
+  public children: InMemoryChildrenRepository;
   public visits = new InMemoryVisitsRepository();
   public indicatorResults = new InMemoryIndicatorResultsRepository();
   public immunizations = new InMemoryImmunizationsRepository();
   public reminders = new InMemoryRemindersRepository();
   public settings = new InMemorySettingsRepository();
+  public milestoneObservations: InMemoryMilestoneObservationsRepository;
+  public milestoneCheckpoints = new InMemoryMilestoneCheckpointsRepository();
+
+  constructor() {
+    this.children = new InMemoryChildrenRepository((childId) => {
+      this.milestoneObservations.deleteForChild(childId);
+      this.milestoneCheckpoints.deleteForChild(childId);
+    });
+    this.milestoneObservations = new InMemoryMilestoneObservationsRepository(this.children);
+  }
 
   async close(): Promise<void> {
     this.children.clear();
@@ -74,6 +106,8 @@ export class InMemoryDatabase implements Database {
     this.immunizations._clearSync();
     this.reminders._clearSync();
     this.settings.clear();
+    await this.milestoneObservations.clear();
+    await this.milestoneCheckpoints.clear();
   }
 
   async wipeAll(): Promise<void> {
@@ -83,6 +117,8 @@ export class InMemoryDatabase implements Database {
     this.immunizations._clearSync();
     this.reminders._clearSync();
     this.settings.clear();
+    await this.milestoneObservations.clear();
+    await this.milestoneCheckpoints.clear();
   }
 
   async importSnapshot(snapshot: ImportSnapshot): Promise<void> {
@@ -105,6 +141,8 @@ export class InMemoryDatabase implements Database {
       this.immunizations._clearSync();
       this.reminders._clearSync();
       this.settings.clear();
+      await this.milestoneObservations.clear();
+      await this.milestoneCheckpoints.clear();
 
       for (const child of data.children) await this.children.create(child);
       for (const visit of data.visits) await this.visits.create(visit);
@@ -113,6 +151,17 @@ export class InMemoryDatabase implements Database {
       }
       for (const immunization of data.immunizations) {
         await this.immunizations.create(immunization);
+      }
+      for (const observation of data.milestoneObservations ?? []) {
+        await this.milestoneObservations.upsert(observation);
+      }
+      for (const checkpoint of data.milestoneCheckpoints ?? []) {
+        await this.milestoneCheckpoints.setLostSkill(
+          checkpoint.child_id,
+          checkpoint.checkpoint_months,
+          checkpoint.lost_skill,
+          checkpoint.updated_at
+        );
       }
       for (const reminder of reminderRows) await this.reminders.create(reminder);
       for (const [key, value] of Object.entries(data.settings)) {
@@ -131,6 +180,8 @@ export class InMemoryDatabase implements Database {
         visits: previous.visits,
         indicatorResults: previous.indicatorResults,
         immunizations: previous.immunizations,
+        milestoneObservations: previous.milestoneObservations,
+        milestoneCheckpoints: previous.milestoneCheckpoints,
         settings: Object.fromEntries(previous.settings.map(({ key, value }) => [key, value])),
       }, localSettings, previous.reminders);
       throw error;
@@ -150,6 +201,8 @@ export class InMemoryDatabase implements Database {
         value,
         updated_at: new Date().toISOString(),
       })),
+      milestoneObservations: await this.milestoneObservations.findAll(),
+      milestoneCheckpoints: await this.milestoneCheckpoints.findAll(),
     };
   }
 }

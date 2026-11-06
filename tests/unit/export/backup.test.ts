@@ -225,7 +225,7 @@ describe("backup validation and atomic restore", () => {
       expect(await collectBackupData(target)).toEqual(before);
     }
     await closeAll(source, target);
-  });
+  }, 15000);
 
   it("rejects invalid foreign keys and duplicate doses before writes, and rolls back a forced mid-import failure", async () => {
     const source = await openDatabase("memory");

@@ -63,6 +63,12 @@ Use inexact local notifications. Do not add exact-alarm permissions.
 - Charts are vector drawings using jsPDF primitives; never DOM screenshots or html2canvas.
 - The exported filename never contains personal data; always generic (`mama-na-mtoto-report-YYYY-MM-DD.pdf`).
 
+## Development milestones
+
+- Use only the supplied CDC milestone list as feature content.
+- Keep milestone wording descriptive and supportive; do not imply a medical conclusion.
+- Milestone notes must never appear in PDF reports.
+
 ## Docs
 
 - `docs/ARCHITECTURE.md` — system shape
@@ -72,5 +78,3 @@ Use inexact local notifications. Do not add exact-alarm permissions.
 - `docs/GROWTH_ENGINE.md` — WHO growth engine and dev test page specifications
 - `docs/APP_LOCK.md` — app lock architecture, crypto parameters, throttling, and verification checklist
 - `docs/PDF_REPORT.md` — PDF child health report specification, layout rules, and verification checklist
-
-

@@ -6,14 +6,22 @@
  */
 
 import type { SqlDriver } from "../driver";
-import type { Database, ImportSnapshot } from "./index";
+import type { Database, DatabaseSnapshot, ImportSnapshot } from "./index";
 import { SqliteChildrenRepository } from "./children-sqlite";
 import { SqliteVisitsRepository } from "./visits-sqlite";
 import { SqliteIndicatorResultsRepository } from "./indicator-results-sqlite";
 import { SqliteImmunizationsRepository } from "./immunizations-sqlite";
 import { SqliteRemindersRepository } from "./reminders-sqlite";
 import { SqliteSettingsRepository } from "./settings-sqlite";
-import type { Child, Visit, IndicatorResult, Immunization, Reminder, Setting } from "../schema";
+import type {
+  IndicatorResult,
+  Immunization,
+  Reminder,
+} from "../schema";
+import {
+  SqliteMilestoneObservationsRepository,
+  SqliteMilestoneCheckpointsRepository,
+} from "./milestones-sqlite";
 
 export class SqliteDatabase implements Database {
   public children: SqliteChildrenRepository;
@@ -22,6 +30,8 @@ export class SqliteDatabase implements Database {
   public immunizations: SqliteImmunizationsRepository;
   public reminders: SqliteRemindersRepository;
   public settings: SqliteSettingsRepository;
+  public milestoneObservations: SqliteMilestoneObservationsRepository;
+  public milestoneCheckpoints: SqliteMilestoneCheckpointsRepository;
 
   constructor(private driver: SqlDriver) {
     this.children = new SqliteChildrenRepository(driver);
@@ -30,6 +40,8 @@ export class SqliteDatabase implements Database {
     this.immunizations = new SqliteImmunizationsRepository(driver);
     this.reminders = new SqliteRemindersRepository(driver);
     this.settings = new SqliteSettingsRepository(driver);
+    this.milestoneObservations = new SqliteMilestoneObservationsRepository(driver);
+    this.milestoneCheckpoints = new SqliteMilestoneCheckpointsRepository(driver);
   }
 
   async close(): Promise<void> {
@@ -43,6 +55,8 @@ export class SqliteDatabase implements Database {
   async wipeAll(): Promise<void> {
     await this.driver.beginTransaction();
     try {
+      await this.driver.run("DELETE FROM milestone_observations");
+      await this.driver.run("DELETE FROM milestone_checkpoints");
       await this.driver.run("DELETE FROM children");
       await this.driver.run("DELETE FROM visits");
       await this.driver.run("DELETE FROM indicator_results");
@@ -67,6 +81,8 @@ export class SqliteDatabase implements Database {
     await this.driver.beginTransaction();
     try {
       await this.driver.run("DELETE FROM reminders");
+      await this.driver.run("DELETE FROM milestone_observations");
+      await this.driver.run("DELETE FROM milestone_checkpoints");
       await this.driver.run("DELETE FROM indicator_results");
       await this.driver.run("DELETE FROM immunizations");
       await this.driver.run("DELETE FROM visits");
@@ -80,6 +96,17 @@ export class SqliteDatabase implements Database {
       }
       for (const immunization of snapshot.immunizations) {
         await this.immunizations.create(immunization);
+      }
+      for (const observation of snapshot.milestoneObservations ?? []) {
+        await this.milestoneObservations.upsert(observation);
+      }
+      for (const checkpoint of snapshot.milestoneCheckpoints ?? []) {
+        await this.milestoneCheckpoints.setLostSkill(
+          checkpoint.child_id,
+          checkpoint.checkpoint_months,
+          checkpoint.lost_skill,
+          checkpoint.updated_at
+        );
       }
       for (const [key, value] of Object.entries(snapshot.settings)) {
         if (BACKUP_SETTINGS_KEYS.has(key)) await this.settings.set(key, value);
@@ -100,21 +127,16 @@ export class SqliteDatabase implements Database {
    * Returns typed objects for all tables.
    * This is used for backup/restore and testing verification.
    */
-  async getSnapshot(): Promise<{
-    children: Child[];
-    visits: Visit[];
-    indicatorResults: IndicatorResult[];
-    immunizations: Immunization[];
-    reminders: Reminder[];
-    settings: Setting[];
-  }> {
-    const [children, visits, indicatorResults, immunizations, reminders, settings] = await Promise.all([
+  async getSnapshot(): Promise<DatabaseSnapshot> {
+    const [children, visits, indicatorResults, immunizations, reminders, settings, milestoneObservations, milestoneCheckpoints] = await Promise.all([
       this.children.findAll(),
       this.visits.findAll(),
       this.driver.query("SELECT id, visit_id, child_id, indicator, z_score, classification, reference_version, calculated_at FROM indicator_results"),
       this.driver.query("SELECT id, child_id, vaccine_code, dose_number, date_administered, batch_number, facility_name, notes, created_at FROM immunizations"),
       this.driver.query("SELECT id, child_id, reminder_type, target_date, title, description, is_acknowledged, notification_id, created_at FROM reminders"),
       this.settings.getAll(),
+      this.milestoneObservations.findAll(),
+      this.milestoneCheckpoints.findAll(),
     ]);
 
     const indicatorResultsTyped = indicatorResults.values.map((row) => this.rowToIndicatorResult(row, indicatorResults.columns));
@@ -133,6 +155,8 @@ export class SqliteDatabase implements Database {
       immunizations: immunizationsTyped,
       reminders: remindersTyped,
       settings: settingsTyped,
+      milestoneObservations,
+      milestoneCheckpoints,
     };
   }
 

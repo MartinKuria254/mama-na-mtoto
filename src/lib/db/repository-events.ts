@@ -1,4 +1,8 @@
 import type { Database } from "./repositories";
+import type {
+  MilestoneCheckpointsRepository,
+  MilestoneObservationsRepository,
+} from "./repositories/milestones";
 
 export interface DatabaseChangeEvent {
   table: "children" | "visits" | "indicatorResults" | "immunizations" | "settings" | "database";
@@ -7,8 +11,17 @@ export interface DatabaseChangeEvent {
 
 type ChangeListener = (event: DatabaseChangeEvent) => void;
 
+export interface MilestoneChangeEvent {
+  table: "milestoneObservations" | "milestoneCheckpoints";
+  operation: string;
+}
+
+type MilestoneChangeListener = (event: MilestoneChangeEvent) => void;
+
 const listeners = new Set<ChangeListener>();
+const milestoneListeners = new Set<MilestoneChangeListener>();
 const observedRepositories = new WeakMap<object, object>();
+const observedMilestoneRepositories = new WeakMap<object, object>();
 
 const MUTATIONS: Record<Exclude<DatabaseChangeEvent["table"], "database">, Set<string>> = {
   children: new Set(["create", "update", "delete", "clear"]),
@@ -28,10 +41,19 @@ export function subscribeDatabaseChanges(listener: ChangeListener): () => void {
   return () => listeners.delete(listener);
 }
 
+export function subscribeMilestoneChanges(listener: MilestoneChangeListener): () => void {
+  milestoneListeners.add(listener);
+  return () => milestoneListeners.delete(listener);
+}
+
 function publish(event: DatabaseChangeEvent): void {
   for (const listener of listeners) {
     listener(event);
   }
+}
+
+function publishMilestone(event: MilestoneChangeEvent): void {
+  for (const listener of milestoneListeners) listener(event);
 }
 
 function changed(method: string, result: unknown): boolean {
@@ -70,6 +92,30 @@ function observeRepository<T extends object>(
   return proxy;
 }
 
+function observeMilestoneRepository<T extends object>(
+  repository: T,
+  table: MilestoneChangeEvent["table"],
+  mutations: ReadonlySet<string>
+): T {
+  const observed = observedMilestoneRepositories.get(repository);
+  if (observed) return observed as T;
+
+  const proxy = new Proxy(repository, {
+    get(target, property, receiver) {
+      const value = Reflect.get(target, property, receiver);
+      if (typeof property !== "string" || typeof value !== "function") return value;
+      if (!mutations.has(property)) return value.bind(target);
+      return async (...args: unknown[]) => {
+        const result = await value.apply(target, args);
+        if (changed(property, result)) publishMilestone({ table, operation: property });
+        return result;
+      };
+    },
+  });
+  observedMilestoneRepositories.set(repository, proxy);
+  return proxy;
+}
+
 export function observeDatabaseChanges(database: Database): Database {
   return new Proxy(database, {
     get(target, property, receiver) {
@@ -82,6 +128,20 @@ export function observeDatabaseChanges(database: Database): Database {
         return observeRepository(target.immunizations, "immunizations");
       }
       if (property === "settings") return observeRepository(target.settings, "settings");
+      if (property === "milestoneObservations") {
+        return observeMilestoneRepository(
+          target.milestoneObservations,
+          "milestoneObservations",
+          new Set(["upsert", "delete", "clear"])
+        ) as MilestoneObservationsRepository;
+      }
+      if (property === "milestoneCheckpoints") {
+        return observeMilestoneRepository(
+          target.milestoneCheckpoints,
+          "milestoneCheckpoints",
+          new Set(["setLostSkill", "clear"])
+        ) as MilestoneCheckpointsRepository;
+      }
       if (property === "reminders") return target.reminders;
 
       const value = Reflect.get(target, property, receiver);

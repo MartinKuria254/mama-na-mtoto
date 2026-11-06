@@ -19,6 +19,8 @@ export interface ChildBundle {
   visits: Visit[];
   indicatorResults: IndicatorResult[];
   immunizations: import("../../db/schema").Immunization[];
+  milestoneObservations?: import("../../db/schema").MilestoneObservation[];
+  milestoneCheckpoints?: import("../../db/schema").MilestoneCheckpointFlag[];
 }
 
 export class VisitService {
