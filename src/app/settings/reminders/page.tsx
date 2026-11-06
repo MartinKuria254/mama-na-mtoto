@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import { useRepositories } from "@/lib/db/context";
 import { BatteryGuidance } from "@/components/reminders/BatteryGuidance";
-import { ensureReminderPermission, requestResync } from "@/lib/reminders/coordinator";
+import { requestResync } from "@/lib/reminders/coordinator";
+import { requestReminderPermission } from "@/lib/reminders/scheduler";
 import { exportCalendar, type CalendarExportScope } from "@/lib/reminders/exportCalendar";
 import { useReminderStatus } from "@/lib/reminders/useReminderStatus";
 import {
@@ -58,23 +59,33 @@ export default function RemindersSettingsPage() {
     };
   }, [databaseStatus, repositories]);
 
-  const runWithBusy = useCallback(async (action: () => Promise<void>) => {
-    setBusy(true);
-    setActionMessage(null);
-    try {
-      await action();
-    } catch {
-      setActionMessage(t("reminders_page.calendar_error"));
-    } finally {
-      setBusy(false);
-    }
-  }, [t]);
+  const runWithBusy = useCallback(
+    async (action: () => Promise<void>) => {
+      setBusy(true);
+      setActionMessage(null);
+      try {
+        await action();
+      } catch {
+        setActionMessage(t("reminders_page.calendar_error"));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [t]
+  );
 
   const handlePermissionContinue = async () => {
     setPermissionDialogOpen(false);
     await runWithBusy(async () => {
-      const result = await ensureReminderPermission(async () => true);
+      let result: Awaited<ReturnType<typeof requestReminderPermission>>;
+      try {
+        result = await requestReminderPermission();
+      } catch {
+        setActionMessage(t("reminders_page.permission_request_error"));
+        return;
+      }
       if (result === "granted") requestResync("permission-granted");
+      else if (result === "web") setActionMessage(t("reminders_page.permission_app_required"));
       else setActionMessage(t("reminders_page.permission_denied"));
     });
   };
@@ -160,7 +171,9 @@ export default function RemindersSettingsPage() {
 
       <div className="mx-auto max-w-3xl space-y-7 px-4 py-6">
         {(databaseStatus === "loading" || settingsLoading) && (
-          <p role="status" className="text-base">{t("reminders_page.database_loading")}</p>
+          <p role="status" className="text-base">
+            {t("reminders_page.database_loading")}
+          </p>
         )}
         {(databaseStatus === "error" || settingsError) && (
           <p role="alert" className="border-l-4 border-rose-600 pl-3 text-base">
@@ -177,11 +190,15 @@ export default function RemindersSettingsPage() {
               <p role="status" className="text-base font-semibold">
                 {reminderStatus.permission === "denied"
                   ? t("reminders_page.permission_denied")
-                  : reminderStatus.permission === "granted" || reminderStatus.permission === "web"
-                    ? t("reminders_page.permission_allowed")
-                    : t("reminders_page.permission_prompt")}
+                  : reminderStatus.permission === "web"
+                    ? t("reminders_page.permission_app_required")
+                    : reminderStatus.permission === "granted"
+                      ? t("reminders_page.permission_allowed")
+                      : t("reminders_page.permission_prompt")}
               </p>
-              <p className="text-base">{remindersEnabled ? t("reminders_page.enabled") : t("reminders_page.disabled")}</p>
+              <p className="text-base">
+                {remindersEnabled ? t("reminders_page.enabled") : t("reminders_page.disabled")}
+              </p>
               <dl className="grid grid-cols-1 gap-2 text-base sm:grid-cols-2">
                 <div>
                   <dt className="font-semibold">{t("reminders_page.last_sync")}</dt>
@@ -221,12 +238,17 @@ export default function RemindersSettingsPage() {
               )}
             </section>
 
-            <section aria-labelledby="reminder-controls-heading" className="space-y-4 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+            <section
+              aria-labelledby="reminder-controls-heading"
+              className="space-y-4 border-t border-zinc-200 pt-5 dark:border-zinc-800"
+            >
               <h2 id="reminder-controls-heading" className="text-lg font-bold">
                 {t("reminders_page.toggle_label")}
               </h2>
               <label className="flex min-h-11 items-center justify-between gap-4 text-base font-medium">
-                <span>{remindersEnabled ? t("reminders_page.enabled") : t("reminders_page.disabled")}</span>
+                <span>
+                  {remindersEnabled ? t("reminders_page.enabled") : t("reminders_page.disabled")}
+                </span>
                 <input
                   type="checkbox"
                   role="switch"
@@ -252,7 +274,10 @@ export default function RemindersSettingsPage() {
               </p>
             </section>
 
-            <section aria-labelledby="calendar-heading" className="space-y-4 border-t border-zinc-200 pt-5 dark:border-zinc-800">
+            <section
+              aria-labelledby="calendar-heading"
+              className="space-y-4 border-t border-zinc-200 pt-5 dark:border-zinc-800"
+            >
               <div>
                 <h2 id="calendar-heading" className="text-lg font-bold">
                   {t("reminders_page.calendar_title")}
@@ -290,21 +315,40 @@ export default function RemindersSettingsPage() {
           </>
         )}
 
-        {actionMessage && <p role="status" className="text-base leading-relaxed">{actionMessage}</p>}
+        {actionMessage && (
+          <p role="status" className="text-base leading-relaxed">
+            {actionMessage}
+          </p>
+        )}
       </div>
 
       {permissionDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <section role="dialog" aria-modal="true" aria-labelledby="permission-dialog-title" className="w-full max-w-md space-y-4 rounded-lg bg-white p-5 text-zinc-950 dark:bg-zinc-900 dark:text-zinc-50">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="permission-dialog-title"
+            className="w-full max-w-md space-y-4 rounded-lg bg-white p-5 text-zinc-950 dark:bg-zinc-900 dark:text-zinc-50"
+          >
             <h2 id="permission-dialog-title" className="text-lg font-bold">
               {t("reminders_page.permission_title")}
             </h2>
-            <p className="text-base leading-relaxed">{t("reminders_page.permission_explanation")}</p>
+            <p className="text-base leading-relaxed">
+              {t("reminders_page.permission_explanation")}
+            </p>
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setPermissionDialogOpen(false)} className="min-h-11 rounded-md border px-4 text-base font-semibold dark:border-zinc-700">
+              <button
+                type="button"
+                onClick={() => setPermissionDialogOpen(false)}
+                className="min-h-11 rounded-md border px-4 text-base font-semibold dark:border-zinc-700"
+              >
                 {t("reminders_page.cancel")}
               </button>
-              <button type="button" onClick={() => void handlePermissionContinue()} className="min-h-11 rounded-md bg-emerald-800 px-4 text-base font-semibold text-white">
+              <button
+                type="button"
+                onClick={() => void handlePermissionContinue()}
+                className="min-h-11 rounded-md bg-emerald-800 px-4 text-base font-semibold text-white"
+              >
                 {t("reminders_page.continue")}
               </button>
             </div>
@@ -314,7 +358,12 @@ export default function RemindersSettingsPage() {
 
       {calendarDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <section role="dialog" aria-modal="true" aria-labelledby="calendar-dialog-title" className="w-full max-w-md space-y-4 rounded-lg bg-white p-5 text-zinc-950 dark:bg-zinc-900 dark:text-zinc-50">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="calendar-dialog-title"
+            className="w-full max-w-md space-y-4 rounded-lg bg-white p-5 text-zinc-950 dark:bg-zinc-900 dark:text-zinc-50"
+          >
             <h2 id="calendar-dialog-title" className="text-lg font-bold">
               {t("reminders_page.calendar_warning_title")}
             </h2>
@@ -329,10 +378,18 @@ export default function RemindersSettingsPage() {
               <span>{t("reminders_page.calendar_include_name")}</span>
             </label>
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setCalendarDialogOpen(false)} className="min-h-11 rounded-md border px-4 text-base font-semibold dark:border-zinc-700">
+              <button
+                type="button"
+                onClick={() => setCalendarDialogOpen(false)}
+                className="min-h-11 rounded-md border px-4 text-base font-semibold dark:border-zinc-700"
+              >
                 {t("reminders_page.cancel")}
               </button>
-              <button type="button" onClick={() => void handleCalendarExport()} className="min-h-11 rounded-md bg-emerald-800 px-4 text-base font-semibold text-white">
+              <button
+                type="button"
+                onClick={() => void handleCalendarExport()}
+                className="min-h-11 rounded-md bg-emerald-800 px-4 text-base font-semibold text-white"
+              >
                 {t("reminders_page.continue")}
               </button>
             </div>

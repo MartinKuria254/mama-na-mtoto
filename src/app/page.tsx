@@ -10,6 +10,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import "@/i18n";
@@ -100,16 +101,18 @@ export default function Home() {
       <header className="sticky top-0 z-40 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-800 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-              M
-            </div>
+            <Image
+              src="/Android%20App%20Icon/play-store-icon.png"
+              alt=""
+              width={40}
+              height={40}
+              className="rounded-2xl shadow-sm"
+              priority
+            />
             <div>
               <h1 className="text-lg font-bold text-zinc-900 dark:text-zinc-50 leading-tight">
                 Mama na Mtoto
               </h1>
-              <p className="text-[11px] text-emerald-800 dark:text-emerald-400 font-semibold tracking-wide">
-                MOH 216 • Kenya Child Health
-              </p>
             </div>
           </div>
 
@@ -122,15 +125,6 @@ export default function Home() {
             >
               {i18n.language === "sw" ? "English" : "Kiswahili"}
             </button>
-
-            <Link
-              href="/children/add/"
-              id="home-quick-add-child"
-              className="min-h-11 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm shadow-emerald-900/20 transition-all"
-            >
-              <span>+</span>
-              <span>{t("children.add_child")}</span>
-            </Link>
           </div>
         </div>
       </header>
@@ -317,6 +311,16 @@ export default function Home() {
           </div>
         )}
       </main>
+      <Link
+        href="/children/add/"
+        id="home-quick-add-child"
+        className="fixed right-4 bottom-20 z-40 inline-flex min-h-14 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/30 transition-colors hover:bg-emerald-800 sm:right-8"
+      >
+        <span aria-hidden="true" className="text-2xl leading-none">
+          +
+        </span>
+        <span>{t("children.add_child")}</span>
+      </Link>
       <CaregiverNav active="home" />
 
       {/* Delete Confirmation Dialog */}

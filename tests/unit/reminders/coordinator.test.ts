@@ -158,6 +158,20 @@ describe("ReminderCoordinator", () => {
     coordinator.stop();
   });
 
+  it("requests notification permission when the current status is denied", async () => {
+    const { port } = makePort("denied");
+    const coordinator = new ReminderCoordinator({
+      database: createInMemoryDatabase(),
+      notificationPort: port,
+    });
+
+    const result = await coordinator.ensureReminderPermission(async () => true);
+
+    expect(port.requestPermission).toHaveBeenCalledOnce();
+    expect(result).toBe("denied");
+    coordinator.stop();
+  });
+
   it("cancels all device notifications after wipeAll", async () => {
     const database = createInMemoryDatabase();
     await addSyntheticChild(database);

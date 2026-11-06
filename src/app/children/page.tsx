@@ -18,6 +18,7 @@ import { ChildCard } from "@/components/children/ChildCard";
 import { DeleteChildDialog } from "@/components/children/DeleteChildDialog";
 import { persistLocale } from "@/lib/onboarding/store";
 import { setReminderLanguage } from "@/lib/reminders/settings";
+import { CaregiverNav } from "@/components/nav/CaregiverNav";
 
 export default function ChildrenPage() {
   const router = useRouter();
@@ -84,7 +85,7 @@ export default function ChildrenPage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-black font-sans flex flex-col">
+    <div className="min-h-screen bg-zinc-50 dark:bg-black font-sans flex flex-col pb-20">
       {/* Navigation Bar */}
       <header className="sticky top-0 z-40 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -201,10 +202,7 @@ export default function ChildrenPage() {
 
         {/* Child Cards Grid */}
         {!isLoading && children.length > 0 && (
-          <div
-            id="children-grid"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-          >
+          <div id="children-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {children.map((child) => (
               <ChildCard
                 key={child.id}
@@ -216,6 +214,8 @@ export default function ChildrenPage() {
           </div>
         )}
       </main>
+
+      <CaregiverNav active="home" />
 
       {/* Delete Confirmation Dialog */}
       <DeleteChildDialog

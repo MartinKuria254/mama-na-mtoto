@@ -21,6 +21,8 @@
  */
 
 import { Capacitor } from "@capacitor/core";
+import { LocalNotifications } from "@capacitor/local-notifications";
+import { withLockSuspended } from "@/lib/lock/service";
 import type { PlannedReminder, PlannerOutput } from "./planner";
 import { planReminders } from "./planner";
 import { buildSchedule } from "../kepi/schedule";
@@ -43,8 +45,24 @@ import {
 
 export type { SyncReport } from "./notification-port";
 
-async function localNotifications() {
-  return (await import("@capacitor/local-notifications")).LocalNotifications;
+export const NOTIFICATION_PERMISSION_TIMEOUT_MS = 10_000;
+
+let permissionRequestInFlight: Promise<ReminderPermission> | null = null;
+
+export function withNotificationPermissionTimeout<T>(
+  operation: Promise<T>,
+  message = "Notification permission request timed out",
+  timeoutMs = NOTIFICATION_PERMISSION_TIMEOUT_MS
+): Promise<T> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    operation,
+    new Promise<never>((_, reject) => {
+      timeout = setTimeout(() => reject(new Error(message)), timeoutMs);
+    }),
+  ]).finally(() => {
+    if (timeout) clearTimeout(timeout);
+  });
 }
 
 /**
@@ -164,16 +182,13 @@ export async function syncAllReminders(database?: Database): Promise<SyncReport>
   return syncReminders(planned, db.reminders);
 }
 
-
 /**
  * Ensures notification permission is granted.
  */
 function getReadyReminderRepository(): RemindersRepository | undefined {
   try {
     const provider = getDatabaseProvider();
-    return provider.getState().status === "ready"
-      ? provider.getDatabase().reminders
-      : undefined;
+    return provider.getState().status === "ready" ? provider.getDatabase().reminders : undefined;
   } catch {
     return undefined;
   }
@@ -187,27 +202,54 @@ function normalizePermission(display: string): ReminderPermission {
 
 export async function checkReminderPermission(): Promise<ReminderPermission> {
   if (!Capacitor.isNativePlatform()) return "web";
-  const notifications = await localNotifications();
-  const result = await notifications.checkPermissions();
-  return normalizePermission(result.display);
+  return withNotificationPermissionTimeout(
+    (async () => {
+      const result = await LocalNotifications.checkPermissions();
+      return normalizePermission(result.display);
+    })(),
+    "Notification permission check timed out"
+  );
 }
 
-export async function requestReminderPermission(): Promise<ReminderPermission> {
-  if (!Capacitor.isNativePlatform()) return "web";
-  const { withLockSuspended } = await import("@/lib/lock/service");
-  return withLockSuspended(async () => {
-    const notifications = await localNotifications();
-    const result = await notifications.requestPermissions();
-    return normalizePermission(result.display);
+export function requestReminderPermission(): Promise<ReminderPermission> {
+  if (!Capacitor.isNativePlatform()) return Promise.resolve("web");
+  if (permissionRequestInFlight) {
+    return permissionRequestInFlight;
+  }
+
+  const startedAt = Date.now();
+  const request = (async () => {
+    const remainingMs = Math.max(0, NOTIFICATION_PERMISSION_TIMEOUT_MS - (Date.now() - startedAt));
+    return withNotificationPermissionTimeout(
+      withLockSuspended(async () => {
+        const permission = await withNotificationPermissionTimeout(
+          (async () => {
+            const current = await LocalNotifications.checkPermissions();
+            if (current.display === "granted") return "granted";
+            const result = await LocalNotifications.requestPermissions();
+            return normalizePermission(result.display);
+          })(),
+          "Notification permission request timed out",
+          remainingMs
+        );
+        return permission;
+      }),
+      "Notification permission flow timed out",
+      remainingMs
+    );
+  })().finally(() => {
+    if (permissionRequestInFlight === request) permissionRequestInFlight = null;
   });
+
+  permissionRequestInFlight = request;
+  return request;
 }
 
 /**
  * Creates Android notification channel with private visibility.
  */
 async function createNotificationChannel(): Promise<void> {
-  const notifications = await localNotifications();
-  await notifications.createChannel({
+  await LocalNotifications.createChannel({
     id: NOTIFICATION_CHANNEL_ID,
     name: NOTIFICATION_CHANNEL_NAME,
     visibility: NOTIFICATION_CHANNEL_VISIBILITY_PRIVATE,
@@ -222,11 +264,10 @@ async function createNotificationChannel(): Promise<void> {
  * Schedules a single notification.
  */
 async function scheduleNotification(reminder: PlannedReminder): Promise<void> {
-  const notifications = await localNotifications();
   const [year, month, day] = reminder.targetDate.split("-").map(Number);
   const [hour, minute] = reminder.time.split(":").map(Number);
   const scheduleDate = new Date(year, month - 1, day, hour, minute);
-  await notifications.schedule({
+  await LocalNotifications.schedule({
     notifications: [
       {
         id: reminder.id,
@@ -251,14 +292,16 @@ export async function cancelAll(): Promise<void> {
     return;
   }
 
-  const notifications = await localNotifications();
-  await notifications.cancelAll();
+  await LocalNotifications.cancelAll();
 }
 
 /**
  * Gets a summary of pending notifications.
  */
-export async function getPendingSummary(): Promise<{ count: number; notifications: Array<{ id: number }> }> {
+export async function getPendingSummary(): Promise<{
+  count: number;
+  notifications: Array<{ id: number }>;
+}> {
   if (!Capacitor.isNativePlatform()) {
     return { count: 0, notifications: [] };
   }
@@ -269,8 +312,7 @@ export async function getPendingSummary(): Promise<{ count: number; notification
 
 export async function getPendingNotifications(): Promise<PendingNotification[]> {
   if (!Capacitor.isNativePlatform()) return [];
-  const notifications = await localNotifications();
-  return (await notifications.getPending()).notifications;
+  return (await LocalNotifications.getPending()).notifications;
 }
 
 /**
@@ -282,8 +324,7 @@ export async function fireTestReminder(at = new Date(Date.now() + 60 * 1000)): P
   }
 
   if ((await checkReminderPermission()) !== "granted") return false;
-  const notifications = await localNotifications();
-  await notifications.schedule({
+  await LocalNotifications.schedule({
     notifications: [
       {
         id: 999999,
@@ -315,5 +356,3 @@ export const notificationPort: NotificationPort = {
   getPending: getPendingNotifications,
   fireTestReminder,
 };
-
-

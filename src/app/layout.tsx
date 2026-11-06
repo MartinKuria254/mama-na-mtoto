@@ -5,6 +5,7 @@ import { DatabaseProvider } from "@/lib/db/context";
 import { ReminderLifecycle } from "@/components/reminders/ReminderLifecycle";
 import { AppLockProvider } from "@/lib/lock/context";
 import { LockGate } from "@/components/lock/LockGate";
+import { BackButtonHandler } from "@/components/nav/BackButtonHandler";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,6 +41,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <DatabaseProvider>
           <AppLockProvider>
+            <BackButtonHandler />
             <ReminderLifecycle />
             <LockGate>{children}</LockGate>
           </AppLockProvider>

@@ -1,21 +1,101 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-primary: #1f5d4a;
+  --brand-secondary: #d9703f;
+  --brand-tertiary: #f2b84b;
+  --brand-neutral: #2b2a28;
+  --background: #fbfaf8;
+  --foreground: var(--brand-neutral);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-tertiary: var(--brand-tertiary);
+  --color-brand-neutral: var(--brand-neutral);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-emerald-50: #eef5f1;
+  --color-emerald-100: #dceae4;
+  --color-emerald-200: #c2d9cf;
+  --color-emerald-300: #a1c3b4;
+  --color-emerald-400: #6fa18b;
+  --color-emerald-500: #48816a;
+  --color-emerald-600: #306d56;
+  --color-emerald-700: #1f5d4a;
+  --color-emerald-800: #184a3b;
+  --color-emerald-900: #123a2f;
+  --color-emerald-950: #0b2b22;
+
+  --color-teal-50: #eef5f1;
+  --color-teal-100: #dceae4;
+  --color-teal-200: #c2d9cf;
+  --color-teal-300: #a1c3b4;
+  --color-teal-400: #6fa18b;
+  --color-teal-500: #48816a;
+  --color-teal-600: #306d56;
+  --color-teal-700: #1f5d4a;
+  --color-teal-800: #184a3b;
+  --color-teal-900: #123a2f;
+  --color-teal-950: #0b2b22;
+
+  --color-orange-50: #fcf1eb;
+  --color-orange-100: #f8e0d4;
+  --color-orange-200: #f2c4ad;
+  --color-orange-300: #eaa181;
+  --color-orange-400: #df8055;
+  --color-orange-500: #d9703f;
+  --color-orange-600: #c35e32;
+  --color-orange-700: #a34b29;
+  --color-orange-800: #803d25;
+  --color-orange-900: #673421;
+  --color-orange-950: #38190e;
+
+  --color-amber-50: #fdf8e9;
+  --color-amber-100: #fbf0c9;
+  --color-amber-200: #f7df91;
+  --color-amber-300: #f4cb68;
+  --color-amber-400: #f2b84b;
+  --color-amber-500: #e3a637;
+  --color-amber-600: #c7852b;
+  --color-amber-700: #a56325;
+  --color-amber-800: #874d24;
+  --color-amber-900: #704023;
+  --color-amber-950: #40200e;
+
+  --color-yellow-50: #fdf8e9;
+  --color-yellow-100: #fbf0c9;
+  --color-yellow-200: #f7df91;
+  --color-yellow-300: #f4cb68;
+  --color-yellow-400: #f2b84b;
+  --color-yellow-500: #e3a637;
+  --color-yellow-600: #c7852b;
+  --color-yellow-700: #a56325;
+  --color-yellow-800: #874d24;
+  --color-yellow-900: #704023;
+  --color-yellow-950: #40200e;
+
+  --color-zinc-50: #f8f7f5;
+  --color-zinc-100: #f0efed;
+  --color-zinc-200: #e1e0de;
+  --color-zinc-300: #cac9c6;
+  --color-zinc-400: #a7a6a2;
+  --color-zinc-500: #85837f;
+  --color-zinc-600: #696762;
+  --color-zinc-700: #504e4a;
+  --color-zinc-800: #3c3b38;
+  --color-zinc-900: #2b2a28;
+  --color-zinc-950: #1a1918;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #1a1918;
+    --foreground: #f8f7f5;
   }
 }
 

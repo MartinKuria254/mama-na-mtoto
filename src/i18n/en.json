@@ -190,7 +190,9 @@
     "database_loading": "Loading reminder settings…",
     "database_error": "Reminder settings are unavailable because local storage could not be opened.",
     "permission_allowed": "Notifications are allowed",
+    "permission_app_required": "Reminders can only be requested in the installed app.",
     "permission_denied": "Reminders are off because notifications are not allowed.",
+    "permission_request_error": "Android could not open the notification permission prompt. Try again or enable notifications in Settings.",
     "permission_prompt": "Notification permission has not been requested.",
     "enabled": "Reminders are on",
     "disabled": "Reminders are off",
@@ -392,7 +394,10 @@
       "allow": "Allow reminders",
       "skip": "Not now",
       "granted": "Reminders enabled ✓",
-      "denied": "You can enable reminders later in your phone's Settings"
+      "denied": "You can enable reminders later in your phone's Settings",
+      "error": "We could not open the permission prompt. You can turn on notifications in your phone's settings.",
+      "try_again": "Try again",
+      "skip_for_now": "Skip for now"
     }
   },
   "notifications": {

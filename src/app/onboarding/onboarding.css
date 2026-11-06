@@ -14,10 +14,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #0d1f2d 0%, #0a3d3a 45%, #062c1e 100%);
+  background: linear-gradient(145deg, #2b2a28 0%, #1f5d4a 54%, #153e32 100%);
   overflow: hidden;
   font-family: "Geist", "Inter", system-ui, sans-serif;
-  color: #f0faf7;
+  color: #fbfaf8;
 }
 
 /* ── Animated background blobs ────────────────────────────────────────────── */
@@ -39,7 +39,7 @@
 .onb-bg-blob--1 {
   width: 380px;
   height: 380px;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(31, 93, 74, 0.28) 0%, transparent 70%);
   top: -120px;
   right: -80px;
   animation-delay: 0s;
@@ -48,7 +48,7 @@
 .onb-bg-blob--2 {
   width: 300px;
   height: 300px;
-  background: radial-gradient(circle, rgba(20, 184, 166, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(217, 112, 63, 0.2) 0%, transparent 70%);
   bottom: 10%;
   left: -80px;
   animation-delay: -5s;
@@ -57,7 +57,7 @@
 .onb-bg-blob--3 {
   width: 200px;
   height: 200px;
-  background: radial-gradient(circle, rgba(52, 211, 153, 0.14) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(242, 184, 75, 0.16) 0%, transparent 70%);
   top: 55%;
   right: 10%;
   animation-delay: -8s;
@@ -102,15 +102,15 @@
 }
 
 .onb-dot--done {
-  background: rgba(52, 211, 153, 0.6);
+  background: rgba(242, 184, 75, 0.8);
   transform: scale(0.85);
 }
 
 .onb-dot--active {
   width: 24px;
   border-radius: 4px;
-  background: #34d399;
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.55);
+  background: #f2b84b;
+  box-shadow: 0 0 12px rgba(242, 184, 75, 0.55);
 }
 
 /* ── Step wrap & slide animation ──────────────────────────────────────────── */
@@ -154,46 +154,42 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #065f46, #0d9488);
+  background: linear-gradient(135deg, #1f5d4a, #d9703f);
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow:
-    0 0 0 8px rgba(52, 211, 153, 0.12),
-    0 0 0 16px rgba(52, 211, 153, 0.06),
+    0 0 0 8px rgba(242, 184, 75, 0.12),
+    0 0 0 16px rgba(242, 184, 75, 0.06),
     0 8px 32px rgba(0, 0, 0, 0.35);
   animation: onb-pulse-ring 3s ease-in-out infinite;
 }
 
 .onb-logo-ring--teal {
-  background: linear-gradient(135deg, #0d6960, #0891b2);
+  background: linear-gradient(135deg, #1f5d4a, #d9703f);
   box-shadow:
-    0 0 0 8px rgba(8, 145, 178, 0.12),
-    0 0 0 16px rgba(8, 145, 178, 0.06),
+    0 0 0 8px rgba(31, 93, 74, 0.12),
+    0 0 0 16px rgba(31, 93, 74, 0.06),
     0 8px 32px rgba(0, 0, 0, 0.35);
 }
 
 .onb-logo-ring--amber {
-  background: linear-gradient(135deg, #92400e, #d97706);
+  background: linear-gradient(135deg, #d9703f, #f2b84b);
   box-shadow:
-    0 0 0 8px rgba(217, 119, 6, 0.12),
-    0 0 0 16px rgba(217, 119, 6, 0.06),
+    0 0 0 8px rgba(217, 112, 63, 0.12),
+    0 0 0 16px rgba(217, 112, 63, 0.06),
     0 8px 32px rgba(0, 0, 0, 0.35);
 }
 
 @keyframes onb-pulse-ring {
-  0%, 100% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0.12), 0 0 0 16px rgba(52, 211, 153, 0.06), 0 8px 32px rgba(0,0,0,0.35); }
-  50% { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0.18), 0 0 0 24px rgba(52, 211, 153, 0.08), 0 8px 32px rgba(0,0,0,0.35); }
+  0%, 100% { box-shadow: 0 0 0 8px rgba(242, 184, 75, 0.12), 0 0 0 16px rgba(242, 184, 75, 0.06), 0 8px 32px rgba(0,0,0,0.35); }
+  50% { box-shadow: 0 0 0 12px rgba(242, 184, 75, 0.18), 0 0 0 24px rgba(242, 184, 75, 0.08), 0 8px 32px rgba(0,0,0,0.35); }
 }
 
-.onb-logo-svg {
+.onb-logo-image {
   width: 56px;
   height: 56px;
-}
-
-.onb-hero-emoji {
-  font-size: 44px;
-  line-height: 1;
+  border-radius: 14px;
 }
 
 /* ── Typography ───────────────────────────────────────────────────────────── */
@@ -205,13 +201,13 @@
   text-align: center;
   margin: 0 0 10px;
   line-height: 1.2;
-  color: #ecfdf5;
+  color: #fbfaf8;
 }
 
 .onb-subtitle {
   font-size: 0.95rem;
   text-align: center;
-  color: rgba(209, 250, 229, 0.72);
+  color: rgba(251, 250, 248, 0.76);
   margin: 0 0 28px;
   line-height: 1.55;
   max-width: 300px;
@@ -240,18 +236,18 @@
 }
 
 .onb-card--privacy {
-  border-color: rgba(52, 211, 153, 0.25);
-  background: rgba(6, 78, 59, 0.38);
+  border-color: rgba(242, 184, 75, 0.25);
+  background: rgba(31, 93, 74, 0.38);
 }
 
 .onb-card--disclaimer {
-  border-color: rgba(251, 191, 36, 0.2);
-  background: rgba(120, 53, 15, 0.25);
+  border-color: rgba(242, 184, 75, 0.2);
+  background: rgba(217, 112, 63, 0.2);
 }
 
 .onb-card--notif {
-  border-color: rgba(251, 191, 36, 0.2);
-  background: rgba(120, 53, 15, 0.25);
+  border-color: rgba(242, 184, 75, 0.2);
+  background: rgba(217, 112, 63, 0.2);
 }
 
 .onb-card-icon {
@@ -266,13 +262,13 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   margin: 0 0 5px;
-  color: #d1fae5;
+  color: #fbfaf8;
 }
 
 .onb-card-body {
   font-size: 0.82rem;
   line-height: 1.55;
-  color: rgba(209, 250, 229, 0.75);
+  color: rgba(251, 250, 248, 0.78);
   margin: 0;
 }
 
@@ -299,19 +295,19 @@
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: left;
-  color: #ecfdf5;
+  color: #fbfaf8;
 }
 
 .onb-lang-btn:hover {
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(52, 211, 153, 0.35);
+  border-color: rgba(242, 184, 75, 0.45);
   transform: translateY(-1px);
 }
 
 .onb-lang-btn--selected {
-  border-color: #34d399;
-  background: rgba(6, 78, 59, 0.55);
-  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.4), 0 4px 20px rgba(0, 0, 0, 0.2);
+  border-color: #f2b84b;
+  background: rgba(31, 93, 74, 0.55);
+  box-shadow: 0 0 0 1px rgba(242, 184, 75, 0.4), 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
 .onb-lang-flag {
@@ -330,17 +326,17 @@
 .onb-lang-name {
   font-size: 1rem;
   font-weight: 600;
-  color: #ecfdf5;
+  color: #fbfaf8;
 }
 
 .onb-lang-native {
   font-size: 0.8rem;
-  color: rgba(209, 250, 229, 0.6);
+  color: rgba(251, 250, 248, 0.68);
 }
 
 .onb-lang-check {
   font-size: 1.15rem;
-  color: #34d399;
+  color: #f2b84b;
   font-weight: 700;
   opacity: 0;
   transform: scale(0.6);
@@ -373,13 +369,13 @@
 }
 
 .onb-notif-result--granted {
-  color: #34d399;
-  background: rgba(6, 78, 59, 0.5);
-  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: #f2b84b;
+  background: rgba(31, 93, 74, 0.5);
+  border: 1px solid rgba(242, 184, 75, 0.3);
 }
 
 .onb-notif-result--denied {
-  color: rgba(209, 250, 229, 0.65);
+  color: rgba(251, 250, 248, 0.72);
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -389,11 +385,20 @@
 .onb-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(52, 211, 153, 0.2);
-  border-top-color: #34d399;
+  border: 3px solid rgba(242, 184, 75, 0.2);
+  border-top-color: #f2b84b;
   border-radius: 50%;
   animation: onb-spin 0.75s linear infinite;
   margin-top: 20px;
+}
+
+.onb-spinner--sm {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+  margin-top: 0;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 @keyframes onb-spin {
@@ -420,20 +425,20 @@
 }
 
 .onb-btn--primary {
-  background: linear-gradient(135deg, #10b981, #0d9488);
+  background: linear-gradient(135deg, #1f5d4a, #d9703f);
   color: #fff;
-  box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4), 0 1px 4px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 20px rgba(31, 93, 74, 0.4), 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 
 .onb-btn--primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #059669, #0891b2);
+  background: linear-gradient(135deg, #184a3b, #c35e32);
   transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(16, 185, 129, 0.5), 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 28px rgba(31, 93, 74, 0.5), 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .onb-btn--primary:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+  box-shadow: 0 4px 16px rgba(31, 93, 74, 0.35);
 }
 
 .onb-btn--primary:disabled {
@@ -443,13 +448,13 @@
 
 .onb-btn--ghost {
   background: transparent;
-  color: rgba(209, 250, 229, 0.7);
+  color: rgba(251, 250, 248, 0.72);
   border: 1.5px solid rgba(255, 255, 255, 0.15);
 }
 
 .onb-btn--ghost:hover {
   background: rgba(255, 255, 255, 0.07);
-  color: #ecfdf5;
+  color: #fbfaf8;
   border-color: rgba(255, 255, 255, 0.25);
 }
 
@@ -507,4 +512,3 @@
     align-items: center;
   }
 }
-

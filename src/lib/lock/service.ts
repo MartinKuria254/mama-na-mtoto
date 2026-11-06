@@ -6,7 +6,6 @@
 
 import { Capacitor } from "@capacitor/core";
 import type { Database } from "../db/repositories";
-import { notificationPort } from "../reminders/scheduler";
 import { resetOnboarding } from "../onboarding/store";
 import {
   LOCK_AFTER_BACKGROUND_SECONDS,
@@ -16,13 +15,7 @@ import {
   LOCK_RECORD_VERSION,
   LOCK_SUSPENSION_SAFETY_TIMEOUT_MS,
 } from "./config";
-import {
-  bytesToHex,
-  generateSalt,
-  hashPin,
-  validatePinRules,
-  verifyPin,
-} from "./crypto";
+import { bytesToHex, generateSalt, hashPin, validatePinRules, verifyPin } from "./crypto";
 import { promptBiometricUnlock } from "./biometrics";
 import { checkLockout, registerFailedAttempt, registerSuccessfulAttempt } from "./throttling";
 import { CorruptedLockRecordError, getLockStorage } from "./storage";
@@ -249,20 +242,22 @@ export class LockManager {
 
   suspend(token: string): void {
     this.stateMachine.suspendLocking(token, Date.now(), LOCK_SUSPENSION_SAFETY_TIMEOUT_MS);
-    this.notify();
+    if (this.isEnabled) {
+      this.notify();
+    }
   }
 
   resume(token: string): void {
     this.stateMachine.resumeLocking(token);
-    this.notify();
+    if (this.isEnabled) {
+      this.notify();
+    }
   }
 
   async setAutoLockDelay(delay: AutoLockDelay): Promise<void> {
     this.autoLockDelaySeconds = delay;
     if (this.database) {
-      await this.database.settings
-        .set(LOCK_AUTO_DELAY_SETTING_KEY, String(delay))
-        .catch(() => {});
+      await this.database.settings.set(LOCK_AUTO_DELAY_SETTING_KEY, String(delay)).catch(() => {});
     }
     this.notify();
   }
@@ -446,6 +441,7 @@ export class LockManager {
       await db.settings.set(LOCK_MIRROR_SETTING_KEY, "false").catch(() => {});
     }
 
+    const { notificationPort } = await import("../reminders/scheduler");
     await notificationPort.cancelAll().catch(() => {});
     resetOnboarding();
     await this.storage.clearRecord();

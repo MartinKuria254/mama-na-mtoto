@@ -77,7 +77,7 @@ export class CapacitorSqliteDriver implements SqlDriver {
     await conn.open();
 
     // Enable foreign keys on every connection (SQLite default is OFF)
-    await conn.execute("PRAGMA foreign_keys = ON");
+    await conn.execute("PRAGMA foreign_keys = ON;", false);
 
     this.connection = conn;
   }
@@ -95,7 +95,7 @@ export class CapacitorSqliteDriver implements SqlDriver {
     }
 
     try {
-      const result = await this.connection.execute(sql);
+      const result = await this.connection.execute(sql, false);
       return {
         changes: result.changes?.changes ?? 0,
         lastId: result.changes?.lastId ?? 0,

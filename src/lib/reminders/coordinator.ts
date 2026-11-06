@@ -188,7 +188,6 @@ export class ReminderCoordinator {
     const current = await this.port.checkPermission();
     publishStatus({ ...statusSnapshot, permission: current });
     if (current === "granted" || current === "web") return current;
-    if (current === "denied") return current;
     if (!(await explain())) return current;
     const result = await this.port.requestPermission();
     publishStatus({ ...statusSnapshot, permission: result });

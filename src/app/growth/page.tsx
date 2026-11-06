@@ -16,6 +16,7 @@ import type { Child, Visit, IndicatorResult } from "@/lib/db/schema";
 import { persistLocale } from "@/lib/onboarding/store";
 import { setReminderLanguage } from "@/lib/reminders/settings";
 import { GrowthChart } from "@/components/growth/GrowthChart";
+import { CaregiverNav } from "@/components/nav/CaregiverNav";
 
 function GrowthChartsContent() {
   const searchParams = useSearchParams();
@@ -200,6 +201,7 @@ function GrowthChartsContent() {
           />
         )}
       </main>
+      <CaregiverNav active="growth" />
     </div>
   );
 }

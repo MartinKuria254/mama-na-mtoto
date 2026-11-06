@@ -193,7 +193,9 @@
     "database_loading": "Inapakia mipangilio ya vikumbusho…",
     "database_error": "Mipangilio ya vikumbusho haipatikani kwa sababu hifadhi ya kifaa haikufunguka.",
     "permission_allowed": "Arifa zimeruhusiwa",
+    "permission_app_required": "Vikumbusho vinaweza kuombwa kwenye programu iliyosakinishwa pekee.",
     "permission_denied": "Vikumbusho vimezimwa kwa sababu arifa haziruhusiwi.",
+    "permission_request_error": "Android haikuweza kufungua ombi la ruhusa ya arifa. Jaribu tena au uruhusu arifa kwenye Mipangilio.",
     "permission_prompt": "Ruhusa ya arifa bado haijaombwa.",
     "enabled": "Vikumbusho vimewashwa",
     "disabled": "Vikumbusho vimezimwa",
@@ -395,7 +397,10 @@
       "allow": "Ruhusu vikumbusho",
       "skip": "Sio sasa",
       "granted": "Vikumbusho vimewezeshwa ✓",
-      "denied": "Unaweza kuwezesha vikumbusho baadaye katika Mipangilio ya simu yako"
+      "denied": "Unaweza kuwezesha vikumbusho baadaye katika Mipangilio ya simu yako",
+      "error": "Hatukuweza kufungua ombi la ruhusa. Unaweza kuwasha arifa kwenye mipangilio ya simu yako.",
+      "try_again": "Jaribu tena",
+      "skip_for_now": "Ruka kwa sasa"
     }
   },
   "notifications": {
